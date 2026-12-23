@@ -34,8 +34,3 @@ Revise o git status e o git diff das minhas mudanças (evite incluir arquivos .i
 ```text
 Mostre quais arquivos estão modificados agora e me explique de forma simples se eles foram alterados pela minha tarefa ou apenas reimportados pelo Godot.
 ```
-
-### Dicas para evitar dor de cabeça
-- **Combine qual cena/pasta cada um vai mexer:** editar o mesmo arquivo `.tscn`, `.tres` ou `project.godot` ao mesmo tempo gera conflitos difíceis de juntar.
-- **Use a mesma versão do Godot (4.8):** abrir o projeto em outra versão altera vários arquivos automaticamente.
-- **Nunca mande direto na `main`:** deixe sempre passar pelo Pull Request.
