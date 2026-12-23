@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://jogo/ficha.gd" id="1"]
+[resource]
+script = ExtResource("1")
+nome = "Ladino"
+modelo = "Rogue_Hooded"
+pv = 12
+defesa = 12
+foco = 2
+forca = 10
+destreza = 14
+arma = "Adaga"
+dado = 6

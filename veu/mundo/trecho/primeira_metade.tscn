@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/trecho/trilha.gd" id="1"]
+[ext_resource type="Script" path="res://mundo/trecho/oficina.gd" id="2"]
+[ext_resource type="Script" path="res://mundo/trecho/narrativa_trilha.gd" id="3"]
+[ext_resource type="Script" path="res://mundo/trecho/cinzas.gd" id="4"]
+
+[node name="PrimeiraMetade" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Oficina" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="NarrativaTrilha" type="Node3D" parent="."]
+script = ExtResource("3")
+
+[node name="Cinzas" type="Node3D" parent="."]
+script = ExtResource("4")
+
+[node name="MeioDoTrecho" type="Marker3D" parent="."]
+position = Vector3(-10.306241, 3.384063, -82.657088)
+metadata/metros_desde_a_porta = 102.01261
+
+[node name="ProtagonistaClareira" type="Marker3D" parent="."]
+position = Vector3(0, 6, -143)
+
+[node name="MetadeDaTrilha" type="Marker3D" parent="."]
+position = Vector3(7.50365, 8.209219, -176.251123)
+gizmo_extents = 1.8
+metadata/metros_desde_a_porta = 204.02522
+metadata/percentual = 50

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://jogo/ficha.gd" id="1"]
+[resource]
+script = ExtResource("1")
+nome = "Esqueleto guerreiro"
+modelo = "Skeleton_Warrior"
+pv = 14
+defesa = 13
+foco = 0
+forca = 12
+destreza = 10
+arma = "Espada"
+dado = 6
+alcance = 1.5
+xp = 25
+saque = "fragmento"

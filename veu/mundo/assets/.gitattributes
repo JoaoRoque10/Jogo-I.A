@@ -1,0 +1,5 @@
+monogon/* -text
+monogon/rochas/* -text
+quaternius/*.bin -text
+quaternius/*.gltf -text
+quaternius/*.png -text

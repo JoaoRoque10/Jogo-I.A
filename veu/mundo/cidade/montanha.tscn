@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/cidade/paisagem_urbana.gd" id="9"]
+
+[ext_resource type="PackedScene" path="res://mundo/cidade/chegada.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://mundo/cidade/centro.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://mundo/cidade/forja.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://mundo/cidade/casa.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://mundo/cidade/comercio.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://mundo/cidade/biblioteca.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://mundo/cidade/castelo.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://mundo/cidade/minas.tscn" id="8"]
+
+[node name="Cidade" type="Node3D"]
+
+[node name="Escarpa" type="StaticBody3D" parent="."]
+script = ExtResource("9")
+
+[node name="Chegada" parent="." instance=ExtResource("1")]
+position = Vector3(0,28,-328)
+
+[node name="Centro" parent="." instance=ExtResource("2")]
+position = Vector3(0,32,-368)
+
+[node name="Forja" parent="." instance=ExtResource("3")]
+position = Vector3(-36,32,-368)
+
+[node name="CasaDom" parent="." instance=ExtResource("4")]
+position = Vector3(-12,28,-293)
+
+[node name="Comercio" parent="." instance=ExtResource("5")]
+position = Vector3(34,32,-368)
+
+[node name="Biblioteca" parent="." instance=ExtResource("6")]
+position = Vector3(-13,32,-391)
+
+[node name="Castelo" parent="." instance=ExtResource("7")]
+position = Vector3(0,40,-412)
+
+[node name="Minas" parent="." instance=ExtResource("8")]
+position = Vector3(88,24,-368)

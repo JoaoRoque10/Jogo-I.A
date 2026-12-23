@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/teste/percorrer.gd" id="1"]
+[ext_resource type="PackedScene" path="res://mundo/mundo_exterior.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://mundo/teste/capsula.tscn" id="3"]
+
+[node name="Percorrer" type="Node3D"]
+script = ExtResource("1")
+inicio = &"Inicio"
+
+[node name="Exterior" parent="." instance=ExtResource("2")]
+etapa = 5
+
+[node name="Capsula" parent="." instance=ExtResource("3")]
+position = Vector3(0,0.14,0)
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(-3.7,12.5,12.7)
+rotation_degrees = Vector3(-35,0,0)
+fov = 47.0
+far = 500.0
+current = true

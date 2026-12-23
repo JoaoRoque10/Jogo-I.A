@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://jogo/ficha.gd" id="1"]
+[resource]
+script = ExtResource("1")
+nome = "Astolfo"
+modelo = ""
+pv = 26
+defesa = 14
+foco = 2
+forca = 16
+destreza = 8
+arma = "Lança"
+dado = 8
+alcance = 2
