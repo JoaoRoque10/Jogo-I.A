@@ -16,6 +16,25 @@ func volume() -> void:
 func detalhar() -> void:
 	ladrilho(0,0,14,10,1)
 	cantaria(0,-4.56,14,4.4)
+	friso(0, 4.15, -4.4, 13.6)
+	# Tapete de leitura central com borda dourada e púlpito de consulta.
+	bloco(Vector3(0, 0.045, 0.6), Vector3(2.4, 0.03, 7.6), "273e4c")
+	for sx in [-1.06, 1.06]:
+		bloco(Vector3(sx, 0.06, 0.6), Vector3(0.10, 0.025, 7.4), OURO)
+	bloco(Vector3(0, 0.52, -2.1), Vector3(0.95, 1.04, 0.78), MADEIRA, true)
+	bloco(Vector3(0, 1.12, -2.1), Vector3(1.18, 0.14, 0.92), "8e6243", false, Vector3(0.22, 0, 0))
+	adereco(preload("res://mundo/assets/kaykit/spellBook.glb"), Vector3(0.0, 1.18, -2.08), 1.18, 0.0)
+	adereco(preload("res://mundo/assets/kaykit/bookcaseWideFilled.glb"), Vector3(-5.8, 0.02, -1.2), 1.05, PI * 0.5, false, true)
+	adereco(preload("res://mundo/assets/kaykit/bookcaseWideFilled.glb"), Vector3(5.8, 0.02, -1.2), 1.05, -PI * 0.5, false, true)
+	adereco(preload("res://mundo/assets/kaykit/potionLarge_blue.glb"), Vector3(-3.0, 1.18, -0.35), 0.95, 0.3)
+	adereco(preload("res://mundo/assets/kaykit/bookOpenA.glb"), Vector3(3.1, 1.18, -0.25), 1.12, -0.2)
+	adereco(preload("res://mundo/assets/kaykit/torch.glb"), Vector3(-2.6, 0.0, 5.6), 1.12, 0.0)
+	adereco(preload("res://mundo/assets/kaykit/torch.glb"), Vector3(2.6, 0.0, 5.6), 1.12, 0.0)
+	luz_cor(Vector3(0.0, 2.3, -2.0), Color("56d2ff"), 5.5, 1.6)
+	# Pilares internos e estandartes da sabedoria anã.
+	for lado in [-1, 1]:
+		pilar(lado * 6.2, -4.1, 4.4, 0.85, false)
+		pilar(lado * 6.2, 4.1, 4.4, 0.85, false)
 	luz(Vector3(0,3.35,1.45),7.0,2.1)
 	var tons := ["723e2a","42473e","a06f4e","44434b","925038","514331","5e6347"]
 	for i in 3:
@@ -50,5 +69,10 @@ func detalhar() -> void:
 	corte = 7
 	for lado in [-1,1]:
 		janela(Vector3(lado*4.3,2.51,5.1))
+		pilar(lado * 2.15, 5.05, 4.45, 0.56, false)
+	arco(Vector3(0, 0, 5.08), 1.82, 2.55, 0.36, 0.45, BORDA)
+	arco(Vector3(0, 0, 5.26), 1.72, 2.55, 0.14, 0.18, OURO)
+	friso(0, 4.3, 5.15, 14.0)
+	losango(Vector3(0, 4.3, 5.36), 0.72, OURO)
 	bloco(Vector3(0,3.45,5.18),Vector3(4.12,0.34,0.4),MADEIRA)
 	corte = INF

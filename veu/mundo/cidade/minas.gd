@@ -47,7 +47,7 @@ func detalhar() -> void:
 		else:
 			luz(Vector3(x,2.57,-9.8),4,0.75)
 	# O eixo da mina dos dez fica livre para a câmera e o percurso.
-	_vagonete(-8,-4)
+	_vagonete(-8,4)
 	_vagonete(8,4)
 	luz(Vector3(1,4.2,4.1),8.0,3.1)
 	luz(Vector3(-8,3.6,-4),6.2,2.15)
@@ -62,7 +62,28 @@ func detalhar() -> void:
 		pedra.material_override = mat
 		add_child(pedra)
 	for i in 3:
-		caixote(Vector3(4.2,0,-1.4*i),0.14*i)
+		caixote(Vector3(4.2,0,-3.0-1.4*i),0.14*i)
+	# Veios de minério dourado e gemas 3D reais nas bocas das futuras dungeons/mineração.
+	for pos in [Vector3(-11.3, 1.4, -11.4), Vector3(-4.1, 2.0, -11.4), Vector3(4.2, 1.7, -11.4), Vector3(11.1, 2.2, -11.4)]:
+		bloco(pos, Vector3(0.45, 0.65, 0.35), OURO, false, Vector3(0.3, 0.5, 0.2))
+		bloco(pos + Vector3(0.24, -0.22, 0.16), Vector3(0.32, 0.56, 0.28), CIANO, false, Vector3(-0.2, 0.8, 0.4))
+		bloco(pos + Vector3(-0.18, -0.35, 0.20), Vector3(0.22, 0.36, 0.22), CIANO_LUZ, false, Vector3(0.15, 0.2, -0.3))
+	adereco(preload("res://mundo/assets/inferno/Gem_001.glb"), Vector3(-5.2, 0.0, -8.5), 0.62, 0.4, false, true)
+	adereco(preload("res://mundo/assets/inferno/Gem_003.glb"), Vector3(5.2, 0.0, -8.5), 0.62, -0.5, false, true)
+	adereco(preload("res://mundo/assets/inferno/Gem_005.glb"), Vector3(10.6, 0.0, -7.8), 0.55, 0.9, false, true)
+	adereco(preload("res://mundo/assets/inferno/ColumnBigBroken_001.glb"), Vector3(10.5, 0.0, 5.4), 0.72, 0.4, false, true)
+	adereco(preload("res://mundo/assets/inferno/Brazier_004.glb"), Vector3(-3.6, 0.0, -7.2), 0.75, 0.0, false, true)
+	adereco(preload("res://mundo/assets/inferno/Brazier_004.glb"), Vector3(3.6, 0.0, -7.2), 0.75, 0.0, false, true)
+	luz_cor(Vector3(0.0, 3.2, -10.2), Color("45d1ff"), 12.0, 2.8)
+	# Andaimes, pilares quebrados e suprimentos 3D das minas (KayKit Dungeon).
+	adereco(preload("res://mundo/assets/kaykit/scaffold_medium.glb"), Vector3(4.2, 0.0, 5.2), 0.72, 0.0, false, true)
+	adereco(preload("res://mundo/assets/kaykit/scaffold_low.glb"), Vector3(-4.2, 0.0, -7.2), 0.72, PI * 0.5, false, true)
+	adereco(preload("res://mundo/assets/kaykit/pillar_broken.glb"), Vector3(-4.5, 0.0, 5.8), 0.85, 0.6, false, true)
+	adereco(preload("res://mundo/assets/kaykit/crateDark.glb"), Vector3(-2.6, 0.0, 5.6), 1.05, -0.25, false, true)
+	adereco(preload("res://mundo/assets/kaykit/lootSackA.glb"), Vector3(-1.6, 0.0, 5.8), 1.15, 0.4)
+	# Pilha de vigas de madeira no canto sudoeste.
+	for j in 3:
+		bloco(Vector3(-8.5, 0.22 + j * 0.28, 5.6), Vector3(3.2, 0.26, 0.28), MADEIRA, j == 0, Vector3(0, 0.08 * j, 0))
 
 
 func _trilhos(x: float) -> void:

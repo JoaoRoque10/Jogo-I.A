@@ -27,20 +27,22 @@ func _validar() -> void:
 	sonda.exclude = corpo.exclude
 
 	# A altura de cada vizinho parte do piso alcançado, inclusive nas rampas.
-	var alturas := {Vector2i.ZERO: origem.y}
-	var vistos := {Vector2i.ZERO: true}
-	var fila: Array[Vector2i] = [Vector2i.ZERO]
+	# A mesma coluna pode ter uma rua e também uma passarela.
+	var inicio := Vector3i(0,roundi(origem.y),0)
+	var alturas := {inicio: origem.y}
+	var vistos := {inicio: true}
+	var fila: Array[Vector3i] = [inicio]
 	var indice := 0
 	var quedas: Array[Vector3] = []
 	while indice < fila.size() and indice < LIMITE_AMOSTRAS:
 		var chave := fila[indice]
 		indice += 1
 		for lado: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-			var proxima := chave + lado
+			var proxima := chave + Vector3i(lado.x,0,lado.y)
 			if vistos.has(proxima):
 				continue
 			vistos[proxima] = true
-			var p := Vector3(origem.x + PASSO*proxima.x, alturas[chave], origem.z + PASSO*proxima.y)
+			var p := Vector3(origem.x + PASSO*proxima.x, alturas[chave], origem.z + PASSO*proxima.z)
 			if p.z > LIMITE_SUL:
 				continue
 			sonda.from = p + Vector3.UP*PASSO
@@ -54,6 +56,9 @@ func _validar() -> void:
 			if piso.is_empty():
 				quedas.append(p)
 				continue
+			proxima.y=roundi(p.y)
+			if alturas.has(proxima): continue
+			vistos[proxima]=true
 			alturas[proxima] = p.y
 			fila.append(proxima)
 
@@ -61,12 +66,12 @@ func _validar() -> void:
 	if indice < fila.size():
 		push_error("A varredura ultrapassou o limite de amostras.")
 		falhas += 1
-	for p in quedas.slice(0, 8):
+	for p in quedas:
 		push_error("Borda sem proteção perto de " + str(p))
 	var marcos := cena.get_node("Cidade").find_children("*", "Marker3D", true, false)
 	for marco: Marker3D in marcos:
 		var delta := (marco.global_position - origem) / PASSO
-		var celula := Vector2i(roundi(delta.x), roundi(delta.z))
+		var celula := Vector3i(roundi(delta.x), roundi(marco.global_position.y), roundi(delta.z))
 		if not alturas.has(celula) or absf(alturas[celula] - marco.global_position.y) > PASSO:
 			push_error("Sem rota até " + str(marco.get_path()))
 			falhas += 1

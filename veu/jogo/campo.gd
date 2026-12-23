@@ -3,12 +3,13 @@ extends Node3D
 const Rota = preload("res://mundo/percurso.gd")
 const HER = "astolfo"
 const FARM = Vector3(9,0,-16)
+const EMBOSCADA_ATIVA = false
 const POSTOS = ["Agressiva","Defensiva","Apoio"]
 const KITS = {"astolfo":"astolfo","dom":"dom","irmao":"irmao","velho":"velho","l1":"ladino","l2":"ladino","d":"dissidente","f":"fraco","g":"guerreiro"}
 const POS = {"dom":Vector3(1,6,-145),"irmao":Vector3(-1.6,6,-146),"l1":Vector3(-2,6,-149),"l2":Vector3(2.5,6,-148),"d":Vector3(3,6,-143),"velho":Vector3(-3,0,0),"f":Vector3(8,0,-15),"g":Vector3(11,0,-18)}
 @export var zona_ativa := true
 @onready var mundo = get_parent()
-var s = {"grupo":[HER],"lider":HER,"fichas":{},"itens":{"pocao":3,"osso":0,"fragmento":0},"ouro":0,"credito":0,"marcas":{},"rel":{"irmaos":0,"d":0},"zona":true,"dentro":false,"exp":{},"missao":"livre","tarefas":{},"reserva":[],"xp":0,"nivel":1}
+var s = {"grupo":[HER],"lider":HER,"fichas":{},"itens":{"pocao":3,"osso":0,"fragmento":0,"cristal":0,"pao":1,"queijo":0,"ensopado":0},"bau":{"pocao":0,"osso":0,"fragmento":0,"cristal":0,"pao":0,"queijo":0,"ensopado":0},"ouro":15,"credito":0,"marcas":{},"rel":{"irmaos":0,"d":0},"zona":true,"dentro":false,"exp":{},"missao":"livre","missao_cidade":"inicio","equips":{"arma_bonus":0,"def_extra":0,"foco_extra":0,"pv_extra":0,"picareta":false,"arma_nome":""},"tarefas":{},"reserva":[],"xp":0,"nivel":1}
 var corpos = {}
 var modelos = {}
 var anim = {}
@@ -213,6 +214,9 @@ var historico=[]
 var raio
 var circulo
 var painel
+var interacoes
+var cidade_npcs
+var golem
 var concluido=false
 var rolagens=[]
 var prazo=0.0
@@ -224,8 +228,32 @@ func logar(t):
 	historico.append(t)
 	if historico.size()>90: historico.pop_front()
 
+func equips_atual():
+	if not s.has("equips"):
+		s.equips={"arma_bonus":0,"def_extra":0,"foco_extra":0,"pv_extra":0,"picareta":false,"arma_nome":""}
+	for k in [["pv_extra",0],["picareta",false]]:
+		if not s.equips.has(k[0]): s.equips[k[0]]=k[1]
+	for it in ["cristal","pao","queijo","ensopado"]:
+		if not s.itens.has(it): s.itens[it]=0
+	if not s.has("bau"):
+		s.bau={"pocao":0,"osso":0,"fragmento":0,"cristal":0,"pao":0,"queijo":0,"ensopado":0}
+	return s.equips
+
+func pv_max(id):
+	return fichas[id].pv+(equips_atual().pv_extra if id==HER else 0)
+
+func foco_max(id):
+	return fichas[id].foco+(equips_atual().foco_extra if id==HER else 0)
+
+func ganhar_xp(qtd):
+	s.xp+=qtd
+	if s.nivel==1 and s.xp>=80:
+		s.nivel=2
+		logar("◆ Subiu para o Nível 2!")
+
 func defesa(id):
-	return fichas[id].defesa+s.fichas[id].bonus+(3 if s.fichas[id].guarda else 0)
+	var eq_def=equips_atual().def_extra if id==HER else 0
+	return fichas[id].defesa+s.fichas[id].bonus+(3 if s.fichas[id].guarda else 0)+eq_def
 
 func combate(tipo,bons,maus):
 	menu=""
@@ -394,13 +422,21 @@ func atualizar_mundo():
 	for id in corpos:
 		var ver=id in s.grupo or id=="velho"
 		if id in ["f","g"]: ver=s.zona and (id=="g" or arena.exibir_fraco())
-		if id in ["dom","irmao","l1","l2","d"] and not s.marcas.has("rota"): ver=true
+		if EMBOSCADA_ATIVA and id in ["dom","irmao","l1","l2","d"] and not s.marcas.has("rota"): ver=true
 		if modo=="luta" and id in amigos+inimigos: ver=s.fichas[id].pv>0
-		if id=="d" and menu=="rendicao": ver=true
+		if EMBOSCADA_ATIVA and id=="d" and menu=="rendicao": ver=true
 		corpos[id].visible=ver
 		if ver and s.fichas[id].pv>0 and anim[id].current_animation=="Death_A": anim[id].play("Idle_A")
 
 func iniciar():
+	interacoes=preload("res://jogo/interacoes.gd").new()
+	interacoes.configurar(self)
+	cidade_npcs=preload("res://jogo/cidade_npcs.gd").new()
+	add_child(cidade_npcs)
+	cidade_npcs.configurar(self)
+	golem=preload("res://jogo/golem_minas.gd").new()
+	add_child(golem)
+	golem.configurar(self)
 	painel=preload("res://jogo/painel.gd").new()
 	add_child(painel)
 	painel.montar(self)
@@ -437,6 +473,9 @@ func _physics_process(dt):
 			explorar(dt)
 			eventos()
 		else: jogar_turno(dt)
+	if interacoes: interacoes.passo_velho(dt)
+	if cidade_npcs: cidade_npcs.passo(dt)
+	if golem: golem.passo(dt)
 	circulo.visible=s.zona and modo=="campo" and not s.dentro
 	raio.visible=modo=="luta" and not concluido and passos>0.06
 	if raio.visible:
@@ -452,14 +491,18 @@ func _unhandled_key_input(e):
 		if ids.size(): selecionar(ids[(ids.find(troca if troca!="" else s.lider)+1)%ids.size()])
 	elif k==KEY_L: painel.registro.visible=not painel.registro.visible
 	elif k==KEY_ESCAPE and menu!="" and not menu in ["escolha","rendicao","traicao","derrota"]: resposta("sair")
+	elif (k==KEY_I or k==KEY_C) and menu=="bolsa": resposta("sair")
+	elif k==KEY_J and menu=="diario": resposta("sair")
 	elif menu=="":
 		if k==KEY_E and modo=="campo": interagir()
 		elif k==KEY_F3: menu="debug"
-		elif k==KEY_I: menu="bolsa"
+		elif k==KEY_I or k==KEY_C: menu="bolsa"
+		elif k==KEY_J: menu="diario"
 		elif k==KEY_P: comandos("postura")
 		elif k==KEY_G: comandos("espera")
 		elif k==KEY_T and modo=="luta" and turno==s.lider: comandos("alvo")
-		elif k>=KEY_1 and k<=KEY_5 and turno==s.lider: agir(["golpe","poder","defesa","pocao","fim"][k-KEY_1])
+		elif k>=KEY_1 and k<=KEY_5 and modo=="luta" and turno==s.lider: agir(["golpe","poder","defesa","pocao","fim"][k-KEY_1])
+		elif k==KEY_4 and modo=="campo": usar_pocao(s.lider)
 		else: extra_tecla(k)
 	get_viewport().set_input_as_handled()
 
@@ -475,8 +518,8 @@ func comandos(c):
 
 
 func restaurar(id):
-	s.fichas[id].pv=fichas[id].pv
-	s.fichas[id].foco=fichas[id].foco
+	s.fichas[id].pv=pv_max(id)
+	s.fichas[id].foco=foco_max(id)
 	s.fichas[id].guarda=false
 	anim[id].play("Idle_A")
 
@@ -513,19 +556,113 @@ func resolver():
 
 func eventos():
 	arena.passo(get_physics_process_delta_time())
-	if not s.marcas.has("rota") and pos(s.lider).z<=-138:
+	if EMBOSCADA_ATIVA and not s.marcas.has("rota") and pos(s.lider).z<=-138:
 		emboscada()
 
 func objetivo():
+	if golem and golem.ativo and golem.vivo:
+		return "◆ Combate nas Minas  ·  Derrote o Golem de Pedra (%d/%d PV)"%[golem.pv,golem.PV_MAX]
 	if dist(s.lider,"velho")<=3.7: return "E   •   Ferreiro      /      Farm à direita da placa Lago" if s.zona else "E   •   Ferreiro"
 	if s.dentro: return arena.titulo()
-	if s.zona and pos(s.lider).z>-28:
-		return "Farm à direita   •   %d m      /      Clareira pela estrada"%roundi(pos(s.lider).distance_to(FARM))
-	return "Clareira   •   %d m"%roundi(pos(s.lider).distance_to(Vector3(0,6,-135))) if not s.marcas.has("rota") else "Trilha da montanha   •   E junto ao ferreiro"
+	if golem and golem.cristal_proximo()>=0:
+		return "E   •   Coletar Cristal Azul das Minas (%d/3)"%s.itens.get("cristal",0)
+	if cidade_npcs:
+		var npc=cidade_npcs.mais_proximo()
+		if not npc.is_empty():
+			return "E   •   Falar com %s (%s)"%[npc.nome,npc.cargo]
+	if interacoes:
+		var prox=interacoes.mais_proximo()
+		if not prox.is_empty():
+			return "E   •   %s (%s)"%[prox.verbo,prox.titulo]
+	var pz=pos(s.lider).z
+	if pz<=-322:
+		var est=s.get("missao_cidade","inicio")
+		if est=="inicio": return "Cidade Anã  ·  Visite Dom no Bairro Oeste ou Mestre Borin na Grande Forja"
+		if est=="forja": return "O Coração da Montanha  ·  Fale com Mestre Borin na Grande Forja"
+		if est=="minas":
+			var c=s.itens.get("cristal",0)
+			return "O Coração da Montanha  ·  Entregue os 3 Cristais a Mestre Borin" if c>=3 else "O Coração da Montanha  ·  Derrote o Golem nas Minas e colete Cristais (%d/3)"%c
+		return "Cidade dos Anões  ·  Exploração livre (J para Diário · F3 atalhos)"
+	if s.zona and pz>-28:
+		return "Farm à direita   •   %d m      /      Cidade dos Anões pela estrada"%roundi(pos(s.lider).distance_to(FARM))
+	return "Portão da Cidade Anã   •   %d m"%roundi(pos(s.lider).distance_to(Vector3(0,28,-328)))
 
 func interagir():
+	if golem:
+		var ci=golem.cristal_proximo()
+		if ci>=0:
+			golem.coletar_cristal(ci)
+			return
 	if dist(s.lider,"velho")<=3.7: menu="forja"
-	else: logar("Aproxime-se do ferreiro na cabana.")
+	elif cidade_npcs and cidade_npcs.tentar_interagir(): pass
+	elif interacoes and interacoes.tentar_interagir(): pass
+	else: logar("Aproxime-se de um habitante ou objeto interativo.")
+
+func usar_pocao(id):
+	return consumir_item("pocao",id)
+
+func consumir_item(item_id,id):
+	if not s.fichas.has(id): return false
+	equips_atual()
+	var p=s.fichas[id]
+	var pmax=pv_max(id)
+	var fmax=foco_max(id)
+	if s.itens.get(item_id,0)<1:
+		logar("Sem %s na mochila."%item_id)
+		return false
+	match item_id:
+		"pocao":
+			if p.pv>=pmax:
+				logar("PV de %s já está cheio."%nome(id))
+				return false
+			s.itens.pocao-=1
+			var n=dado(6)
+			var antes=p.pv
+			p.pv=mini(pmax,p.pv+n+4)
+			logar("Poção (%s) • d6(%d) +4 = %d • PV %d → %d"%[nome(id),n,n+4,antes,p.pv])
+			return true
+		"pao":
+			if p.pv>=pmax:
+				logar("PV de %s já está cheio."%nome(id))
+				return false
+			s.itens.pao-=1
+			var antes=p.pv
+			p.pv=mini(pmax,p.pv+8)
+			logar("Pão Anão (%s) • PV %d → %d"%[nome(id),antes,p.pv])
+			return true
+		"queijo":
+			if p.pv>=pmax and p.foco>=fmax:
+				logar("PV e Foco de %s já estão cheios."%nome(id))
+				return false
+			s.itens.queijo-=1
+			p.pv=mini(pmax,p.pv+5)
+			p.foco=mini(fmax,p.foco+1)
+			logar("Queijo Curado (%s) • +5 PV e +1 Foco"%nome(id))
+			return true
+		"ensopado":
+			if p.pv>=pmax and p.foco>=fmax:
+				logar("PV e Foco de %s já estão cheios."%nome(id))
+				return false
+			s.itens.ensopado-=1
+			p.pv=pmax
+			p.foco=mini(fmax,p.foco+1)
+			logar("Ensopado da Montanha (%s) • PV cheio e +1 Foco!"%nome(id))
+			return true
+	return false
+
+func mover_bau(item_id,para_bau):
+	equips_atual()
+	if para_bau:
+		if s.itens.get(item_id,0)>0:
+			s.itens[item_id]-=1
+			s.bau[item_id]=s.bau.get(item_id,0)+1
+			return true
+	else:
+		if s.bau.get(item_id,0)>0:
+			s.bau[item_id]-=1
+			s.itens[item_id]=s.itens.get(item_id,0)+1
+			return true
+	return false
 
 func opcoes():
 	var fechar=["Voltar","sair"]
@@ -547,6 +684,16 @@ func opcoes():
 		"bolsa":
 			var t="Ossos %d   •   Fragmentos %d   •   Poções %d   •   Ouro %d\nForja %d   •   Relações: irmãos %+d, dissidente %+d\nMissão: %s   •   Rota: %s"%[s.itens.osso,s.itens.fragmento,s.itens.pocao,s.ouro,s.credito,s.rel.irmaos,s.rel.d,s.missao,s.marcas.get("rota","pendente")]
 			return ["Mochila e vínculos",t,[fechar]]
+		"acampamento":
+			return ["Acampamento da Montanha","Base segura antes da ponte da Cidade dos Anões. Descanse, salve seu progresso, guarde itens no baú ou viaje rapidamente para a Cabana.",[
+				["Salvar progresso agora","acamp_salvar"],
+				["Descansar na fogueira (restaurar PV e Foco)","acamp_descanso"],
+				["Abrir Baú de Armazenamento","acamp_bau"],
+				["Teleportar para a Cabana do Velho Anão","acamp_tp_cabana"],
+				fechar,
+			]]
+		"ponto":
+			return interacoes.opcoes_ponto() if interacoes else ["Exploração","",[["Fechar","sair"]]]
 		"debug":
 			if modo=="campo": ops.append(["Desligar farm" if s.zona else "Ligar farm","zona"])
 			return ["Área de testes","As mudanças de teste não gravam automaticamente.",ops+debug_ops()+[fechar]]
@@ -575,6 +722,18 @@ func resposta(k):
 				s.credito+=1
 			menu="forja"
 		"melhoria","missao": menu=k
+		"acamp_salvar":
+			salvar()
+			menu="acampamento"
+		"acamp_descanso":
+			for id in s.grupo: restaurar(id)
+			logar("Grupo descansado na fogueira do acampamento.")
+			menu="acampamento"
+		"acamp_bau":
+			menu="bau_acampamento"
+		"acamp_tp_cabana":
+			reagrupar(Vector3(-4.5,0.0,2.0))
+			logar("Viagem rápida • Chegou à Cabana do Velho Anão.")
 		"descanso":
 			for id in s.grupo: restaurar(id)
 			logar("Grupo descansado.")
@@ -587,6 +746,8 @@ func resposta(k):
 					s.itens.fragmento-=3-usar
 					s.fichas[id].bonus=1
 					logar(nome(id)+" • armadura reforçada.")
+			elif cidade_npcs and cidade_npcs.executar(k): pass
+			elif interacoes and interacoes.executar(k): pass
 			else: escolha(k)
 
 
@@ -701,8 +862,14 @@ func debug_ops():
 		ops.append(["Pausar agressão do esqueleto" if arena.vigiar else "Retomar agressão do esqueleto","agressao"])
 	if not memoria.is_empty(): ops.append(["Repetir emboscada • restaurar estado prévio","confirmar"])
 	if modo=="campo":
-		ops.append(["Ir à entrada da clareira","ir"])
-		ops.append(["Voltar ao ferreiro","voltar"])
+		ops.append(["Ir ao Acampamento (antes da ponte)","ir_acamp"])
+		ops.append(["Ir à Ponte / Portão da Montanha","ir_ponte"])
+		ops.append(["Ir à Grande Forja (Centro da Cidade)","ir_forja"])
+		ops.append(["Ir ao Bairro Alto (parte superior)","ir_alto"])
+		ops.append(["Ir ao Comércio (3 Lojas)","ir_comercio"])
+		ops.append(["Ir à Casa de Dom (dentro da cidade)","ir_dom"])
+		ops.append(["Ir às Minas (entrada das dungeons)","ir_minas"])
+		ops.append(["Voltar à Cabana","voltar"])
 		ops.append(["Salvar progresso","salvar"])
 	ops.append(["Carregar progresso","carregar"])
 	ops.append(["Limpar salvamento e recomeçar","limpar"])
@@ -746,9 +913,20 @@ func escolha_final(k):
 				posicionar(s.reserva[i],Vector3(-4.5-i*1.4,0,0.2))
 			reagrupar(Vector3(-1.3,0,0))
 			logar("Astolfo • vença um combate no terreiro.")
-		"ir","voltar":
+		"ir","voltar","ir_acamp","ir_ponte","ir_forja","ir_alto","ir_comercio","ir_dom","ir_minas":
 			arena.sair()
-			reagrupar(Vector3(0,6,-136) if k=="ir" else Vector3(-1,0,0))
+			var destinos={
+				"ir":Vector3(0,6,-136),
+				"voltar":Vector3(-1,0,0),
+				"ir_acamp":Vector3(-8.2,28.05,-286.5),
+				"ir_ponte":Vector3(0,28,-296),
+				"ir_forja":Vector3(0,32,-356),
+				"ir_alto":Vector3(-30,38.1,-352),
+				"ir_comercio":Vector3(36,32.1,-366),
+				"ir_dom":Vector3(-25,32,-368),
+				"ir_minas":Vector3(82,24,-368),
+			}
+			reagrupar(destinos[k])
 		"confirmar","limpar": menu=k
 		"salvar": salvar()
 		"carregar": carregar()
@@ -818,6 +996,7 @@ func carregar():
 		posicionar(id,dados.pos[id])
 		anim[id].play("Idle_A")
 	arena.sincronizar()
+	if golem: golem.sincronizar()
 	menu=""
 	encerrar()
 	logar("Progresso carregado.")

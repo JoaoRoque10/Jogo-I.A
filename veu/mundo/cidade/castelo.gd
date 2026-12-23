@@ -6,7 +6,10 @@ func volume() -> void:
 	piso(0,3,32,6)
 	for lado in [-1,1]:
 		mureta(lado*15.74,3,0.52,6)
-		mureta(lado*10.74,5.79,10,0.42)
+		if lado > 0:
+			mureta(10.74,5.79,10,0.42)
+		else:
+			mureta(-8.25,5.79,5.0,0.42)
 	bloco(Vector3(0,10,-8),Vector3(36,20,16),PEDRA,true)
 	bloco(Vector3(0,28,-13),Vector3(25,24,18),BORDA)
 	bloco(Vector3(0,5,0.15),Vector3(8,10,0.3),MADEIRA,true)
@@ -22,8 +25,15 @@ func detalhar() -> void:
 		torre(8.5*lado,-0.3,4.25,13.9)
 		for x in [5.15,11.41]:
 			pilar(lado*x,0.37,12.02,1.36,false)
+		# Contrafortes e estandartes reais ladeando o portão do castelo.
+		bloco(Vector3(lado * 6.5, 5.5, 0.75), Vector3(1.25, 11.0, 1.35), BORDA)
+		bloco(Vector3(lado * 6.5, 11.1, 0.75), Vector3(1.42, 0.25, 1.48), OURO)
+		estandarte(Vector3(lado * 6.5, 7.6, 1.55))
 		guardiao(Vector3(lado*5.0,0,3.61))
 		braseiro(Vector3(3.27*lado,0,1.81))
+		braseiro(Vector3(8.4*lado,0,4.2))
+		adereco(preload("res://mundo/assets/kaykit/banner.glb"), Vector3(lado * 10.6, 0.0, 1.8), 1.32, 0.0)
+		adereco(preload("res://mundo/assets/kaykit/torch.glb"), Vector3(lado * 13.2, 0.0, 4.6), 1.22, 0.0)
 		for i in 3:
 			janela(Vector3(lado*(5.63+i*2.96),17.49,0.41))
 		# Bastiões mais altos formam a segunda muralha.

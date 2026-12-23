@@ -12,11 +12,14 @@ const MAX_INCLINACAO := 73.0
 const ALTURA_FOCO := 1.03
 
 var recortes: Array[Node]
+var recortes_cabana: Array[Node]
+var _area_teto_cabana: Area3D
 var azimute := 0.0
 var inclinacao := 24.0
 var distancia := 11.5
 var _alcance := 0.0
 var _margem := 0.0
+var _caverna_ant := -1.0
 var _manual := false
 var _arrastando := false
 var _modo_anterior := Input.MOUSE_MODE_VISIBLE
@@ -28,6 +31,7 @@ func _ready() -> void:
 		$Exterior/Poente.shadow_enabled = false
 		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 	recortes = get_tree().get_nodes_in_group("ocultar_frente")
+	recortes_cabana = get_tree().get_nodes_in_group("ocultar_cabana")
 	var esfera := SphereShape3D.new()
 	esfera.radius = 0.22
 	_consulta.shape = esfera
@@ -45,21 +49,31 @@ func _ready() -> void:
 func _proteger_lente() -> void:
 	# Os beirais e ornamentos avançam além da colisão de caminhada. Áreas na camada
 	# 2 limitam a lente sem mudar a largura das portas ou bloquear o personagem.
-	_limite($Exterior/Patio/Forja, Vector3(0,4.55,0), Vector3(9.1,3.4,7.4))
+	_area_teto_cabana = _limite($Exterior/Patio/Forja, Vector3(0,4.35,0), Vector3(9.1,3.8,8.4))
 	_limite($Exterior/Patio/Forja, Vector3(6,2.8,1), Vector3(4,1.2,2.6))
 	_limite($Cidade/Castelo, Vector3(0,6.8,0.94), Vector3(10.6,11.6,1.88))
 	for lado in [-1,1]:
 		_limite($Cidade/Castelo, Vector3(lado*10.6,7,0.9), Vector3(10.6,14,2.7))
-		_limite($Cidade/Chegada, Vector3(lado*9,7,0), Vector3(6,14,6.2))
+		_limite($Cidade/Chegada, Vector3(lado*8,7,0), Vector3(8,14,10))
+	# Volumes exclusivos da lente nos beirais, toldos e vigas das passarelas.
+	_limite($Cidade/Comercio, Vector3(10,3.9,3), Vector3(8,2,5))
+	_limite($Cidade/Comercio, Vector3(10,2,1.5), Vector3(8,3,1))
+	_limite($Cidade/Biblioteca, Vector3(0,4,6), Vector3(13,2,5))
+	_limite($Cidade/CasaDom, Vector3(1,3,-5), Vector3(10,3,3))
+	_limite($Cidade/Centro, Vector3(0,4,0), Vector3(9,5,7))
+	_limite($Cidade/BairroAlto, Vector3(-42,11,-10), Vector3(7,6,8))
+	_limite($Cidade/BairroAlto, Vector3(34,10,-21), Vector3(10,8,8))
+	_limite($Cidade/BairroAlto, Vector3(45,11,-26), Vector3(9,8,4))
+	_limite($Cidade/Castelo, Vector3(-13,5,9), Vector3(7,5,7))
+	_limite($Cidade/Centro, Vector3(14.0, 2.8, -16.5), Vector3(7.5, 5.5, 1.2))
 	for i in [-1,0,1]:
-		_limite($Cidade/Forja, Vector3(i*9.5,2.75,-8.72), Vector3(6.4,5.5,1.03))
 		# Feche também a faixa entre o balcão e o toldo ocupada pelos barris e vasos.
 		_limite($Cidade/Comercio, Vector3(i*8,3.04,-7.6), Vector3(6.75,3.65,6.6))
 		var h := 6.75 if i == 0 else 4.5
 		_limite($Cidade/Minas, Vector3(i*8,h,-8.32), Vector3(7.4,1.09,1.5))
 
 
-func _limite(local: Node3D, centro: Vector3, dimensoes: Vector3) -> void:
+func _limite(local: Node3D, centro: Vector3, dimensoes: Vector3) -> Area3D:
 	var area := Area3D.new()
 	area.collision_layer = 2
 	area.collision_mask = 0
@@ -72,6 +86,7 @@ func _limite(local: Node3D, centro: Vector3, dimensoes: Vector3) -> void:
 	area.add_child(colisor)
 	area.position = centro
 	local.add_child(area)
+	return area
 
 
 func _input(evento: InputEvent) -> void:
@@ -110,7 +125,17 @@ func _notification(what: int) -> void:
 		_soltar()
 
 
+func _na_cabana(p: Vector3) -> bool:
+	return p.x > -13.6 and p.x < -5.4 and p.z > -9.6 and p.z < -3.15
+
+
 func _enquadrar(p: Vector3) -> float:
+	if p.y > 30 and p.z < -344 and p.z > -406:
+		inclinacao = 66 if p.y > 33 or absf(p.x) > 12 else 56
+		return 1.0
+	if _na_cabana(p):
+		inclinacao = 48.0
+		return 2.0
 	var n := -p.z
 	var patio := 1.0 - smoothstep(3, 24, n)
 	var vista := smoothstep(118, 137, n) * (1.0 - smoothstep(149, 165, n))
@@ -153,12 +178,40 @@ func _atualizar() -> void:
 	camera.rotation = Vector3(-asin(eixo.y) + deg_to_rad(_margem*smoothstep(3, 8, _alcance)), deg_to_rad(azimute), 0)
 	camera.fov = 55
 	_recortar(p)
+	_atualizar_atmosfera(p)
+
+
+func _atualizar_atmosfera(p: Vector3) -> void:
+	# Transição suave de iluminação e névoa ao entrar sob a montanha pelo Portão.
+	var cav := smoothstep(326.0, 344.0, -p.z)
+	if absf(cav - _caverna_ant) < 0.005:
+		return
+	_caverna_ant = cav
+	var amb: Environment = $Exterior/Ambiente.environment
+	amb.fog_density = lerpf(0.00235, 0.0044, cav)
+	amb.fog_light_color = Color("6b7283").lerp(Color("1f2634"), cav)
+	amb.ambient_light_color = Color("b7c2ec").lerp(Color("5b6a82"), cav)
+	amb.ambient_light_energy = lerpf(0.38, 0.52, cav)
+	$Exterior/Poente.light_energy = lerpf(0.60, 0.18, cav)
 
 
 func _recortar(p: Vector3) -> void:
+	var dentro_cabana := _na_cabana(p)
+	if recortes_cabana.is_empty():
+		recortes_cabana = get_tree().get_nodes_in_group("ocultar_cabana")
+	for v in recortes_cabana:
+		v.visible = not dentro_cabana
+	if _area_teto_cabana:
+		_area_teto_cabana.collision_layer = 0 if dentro_cabana else 2
 	for v in recortes:
 		var local: Vector3 = p - v.global_position
 		var limite: float = v.get_meta("limiar")
 		v.visible = local.z > limite or local.z < limite - 24.0
-		if v.get_parent() == $Cidade/CasaDom and (local.z < -4.0 or absf(local.x) > 5.8):
-			v.visible = true
+		if v.get_parent() == $Cidade/CasaDom:
+			var dentro_dom := local.x > -7.6 and local.x < 3.2 and local.z > -7.4 and local.z < 1.35 and p.y < 36.0
+			v.visible = not dentro_dom
+		elif v.get_parent() == $Cidade/Biblioteca:
+			var dentro_bib := absf(local.x) < 7.2 and local.z > -5.2 and local.z < 5.4 and p.y < 36.0
+			v.visible = not dentro_bib
+		elif v.get_parent() == $Cidade/BairroAlto:
+			v.visible = (p.y >= 37.9) or (local.z > limite)

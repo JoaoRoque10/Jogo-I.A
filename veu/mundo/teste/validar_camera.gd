@@ -16,21 +16,24 @@ func _amostras() -> PackedVector3Array:
 	var pontos := PackedVector3Array()
 	for n in int(Rota.FIM):
 		pontos.append(Rota.centro(n))
-	# Ponte, rampa da praça e subida ao castelo.
-	for n in range(int(Rota.FIM), 412):
-		var y := 28 + 4*clampf((n-332.0)/16, 0, 1) + 8*clampf((n-386.0)/20, 0, 1)
-		pontos.append(Vector3(0, y, -n))
-	# Eixo das oficinas, biblioteca, trilho principal e casa.
-	for x in range(-50, 100):
-		# Contorne os caixotes entre os trilhos, inclusive com a física suspensa.
-		var z := -368.0 + maxf(0.0, 1.6 - absf(x-92.0)*0.6)
-		pontos.append(Vector3(x, 32 - 8*clampf((x-48.0)/28, 0, 1), z))
-	for n in range(368, 395):
-		pontos.append(Vector3(-13, 32, -n))
-	for n in range(368, 380):
-		pontos.append(Vector3(88, 24, -n))
-	for n in range(286, 296):
-		pontos.append(Vector3(-12, 28, -n))
+	# Contorno da fornalha e eixos reais das rampas.
+	for n in range(292,412):
+		var y := 28 + 4*clampf((n-332.0)/16,0,1) + 8*clampf((n-388.0)/18,0,1)
+		var x := 5.0 * smoothstep(356,363,n) * (1.0-smoothstep(373,380,n))
+		pontos.append(Vector3(x,y,-n))
+	for x in range(-36,100):
+		var z := -368.0 + 5.0*(1.0-smoothstep(3,7,absf(x))) + 3.0*(1.0-smoothstep(-33,-28,x))
+		pontos.append(Vector3(x,32-8*clampf((x-50.0)/28,0,1),z))
+	for n in range(383,395): pontos.append(Vector3(-15,32,-n))
+	for n in range(368,379): pontos.append(Vector3(90,24,-n))
+	for n in range(365,373): pontos.append(Vector3(-36.2,32,-n))
+	for x in range(-25,26):
+		pontos.append(Vector3(x,38,-347.35))
+		pontos.append(Vector3(x,32+6*clampf((absf(x)-14)/9,0,1),-352.8))
+	for n in range(353,389):
+		pontos.append(Vector3(-42,38,-n))
+		pontos.append(Vector3(45,38,-n))
+	for n in range(393,410): pontos.append(Vector3(-13,38+2*clampf((n-395.5)/10.5,0,1),-n))
 	return pontos
 
 
@@ -54,9 +57,9 @@ func _validar() -> void:
 	# Inclui as projeções dos telhados, toldos, grades da forja e escoras das minas.
 	for lugar in [
 		Vector3.ZERO, Vector3(-9.5,0,-2.2), Vector3(-3.45,6,-139), Vector3(0,6,-148),
-		Vector3(-12,28,-293), Vector3(0,28,-310), Vector3(0,28,-328), Vector3(0,32,-368),
-		Vector3(-36,32,-368), Vector3(-13,32,-390), Vector3(34,32,-368),
-		Vector3(88,24,-368), Vector3(0,40,-407), Vector3(42,32,-371)
+		Vector3(-10,28,-288), Vector3(0,28,-310), Vector3(0,28,-328), Vector3(0,32,-361),
+		Vector3(-36,32,-368), Vector3(-15,32,-390), Vector3(34,32,-368),
+		Vector3(90,24,-368), Vector3(0,40,-407), Vector3(42,32,-371), Vector3(45,38,-387), Vector3(-18.5,35,-352.8), Vector3(18.5,35,-352.8)
 	]:
 		for giro in range(0,360,30):
 			for inclinacao in [12,34,64]:
@@ -86,7 +89,7 @@ func _validar() -> void:
 		raio.to = camera.global_position
 		var impacto := capsula.get_world_3d().direct_space_state.intersect_ray(raio)
 		if cor.g < 0.6 or cor.r > 0.4 or not impacto.is_empty():
-			if falhas < 8:
+			if falhas < 150:
 				push_error("Verifique a câmera em %s, ângulos %s" % [p, vistas[i]])
 			falhas += 1
 	print("Câmera | Amostras: %d | Falhas: %d" % [pontos.size(), falhas])

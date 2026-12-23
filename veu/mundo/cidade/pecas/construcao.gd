@@ -9,7 +9,19 @@ const MADEIRA := "754830"
 const FUNDO := "202129"
 const FOGO := "ffad47"
 const LUZ := "ffe198"
+const CIANO := "36c9ff"
+const CIANO_LUZ := "9bf2ff"
 const ARDOSIA := "383f50"
+const SHADER_CANTARIA := preload("res://mundo/cidade/pecas/cantaria_ana.gdshader")
+const SHADER_LAVA := preload("res://mundo/cidade/pecas/lava_forja.gdshader")
+const TEX_PEDRA := preload("res://mundo/assets/texturas/T_UnevenBrick_BaseColor.png")
+const NORM_PEDRA := preload("res://mundo/assets/texturas/T_UnevenBrick_Normal.png")
+const TEX_MADEIRA := preload("res://mundo/assets/texturas/T_WoodTrim_BaseColor.png")
+const TEX_METAL := preload("res://mundo/assets/texturas/T_MetalOrnaments_BaseColor.png")
+const TEX_LAVA := preload("res://mundo/assets/texturas/Lava.png")
+
+static var _mat_opaco: ShaderMaterial
+static var _mat_brilho: ShaderMaterial
 
 var _lotes := {}
 var corte := INF
@@ -34,7 +46,7 @@ func bloco(p: Vector3, tam: Vector3, cor := PEDRA, solido := false, rot := Vecto
 	var base := Basis.from_euler(rot)
 	if solido:
 		colisao(p, tam, base)
-	var brilho := cor == FOGO or cor == LUZ
+	var brilho := cor == FOGO or cor == LUZ or cor == CIANO or cor == CIANO_LUZ
 	var chave := Vector2(corte, 1 if brilho else 0)
 	if not _lotes.has(chave):
 		_lotes[chave] = []
@@ -50,6 +62,23 @@ func colisao(p: Vector3, tam: Vector3, base := Basis.IDENTITY) -> void:
 	add_child(corpo)
 
 
+static func _material_compartilhado(brilho: bool) -> ShaderMaterial:
+	if brilho:
+		if not _mat_brilho:
+			_mat_brilho = ShaderMaterial.new()
+			_mat_brilho.shader = SHADER_LAVA
+			_mat_brilho.set_shader_parameter("tex_lava", TEX_LAVA)
+		return _mat_brilho
+	if not _mat_opaco:
+		_mat_opaco = ShaderMaterial.new()
+		_mat_opaco.shader = SHADER_CANTARIA
+		_mat_opaco.set_shader_parameter("tex_pedra", TEX_PEDRA)
+		_mat_opaco.set_shader_parameter("norm_pedra", NORM_PEDRA)
+		_mat_opaco.set_shader_parameter("tex_madeira", TEX_MADEIRA)
+		_mat_opaco.set_shader_parameter("tex_metal", TEX_METAL)
+	return _mat_opaco
+
+
 func _finalizar() -> void:
 	for chave in _lotes:
 		var lista: Array = _lotes[chave]
@@ -63,12 +92,7 @@ func _finalizar() -> void:
 			lotes.set_instance_color(i, lista[i][1])
 		var v := MultiMeshInstance3D.new()
 		v.multimesh = lotes
-		var mat := StandardMaterial3D.new()
-		mat.vertex_color_use_as_albedo = true
-		mat.vertex_color_is_srgb = true
-		if chave.y > 0:
-			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		v.material_override = mat
+		v.material_override = _material_compartilhado(chave.y > 0)
 		add_child(v)
 		if is_finite(chave.x):
 			v.add_to_group("ocultar_frente")
@@ -102,11 +126,16 @@ func rampa(a: Vector3,b: Vector3,largura: float) -> void:
 
 
 func luz(p: Vector3,alcance := 6.0,energia := 2.4) -> void:
+	luz_cor(p, Color("ff9137"), alcance, energia)
+
+
+func luz_cor(p: Vector3, cor: Color, alcance := 6.0, energia := 2.4) -> void:
 	var lampada := OmniLight3D.new()
 	lampada.position = p
-	lampada.light_color = Color("ff9137")
+	lampada.light_color = cor
 	lampada.light_energy = energia
 	lampada.omni_range = alcance
+	lampada.shadow_enabled = false
 	lampada.distance_fade_enabled = true
 	lampada.distance_fade_begin = 31
 	lampada.distance_fade_length = 12
@@ -241,15 +270,25 @@ func caixote(p: Vector3,angulo := 0.0) -> void:
 	objeto(preload("res://mundo/assets/monogon/Medieval Town - Free Sample-0-Crate-0.obj"),p,2.95,angulo)
 
 
-## Modelos de mesa com uma malha. O tampo já tem sua própria colisão.
+## Modelos de mesa/chão com uma malha. Opcionalmente cria colisão ajustada.
 ## Retorna a altura final para empilhar volumes com pivôs diferentes.
-func adereco(modelo: PackedScene, apoio: Vector3, fator: float, giro := 0.0, deitado := false) -> float:
+func adereco(modelo: PackedScene, apoio: Vector3, fator: float, giro := 0.0, deitado := false, solido := false) -> float:
 	var peca: Node3D = modelo.instantiate()
 	peca.rotation = Vector3(PI/2 if deitado else 0.0, giro, 0)
 	peca.scale = Vector3.ONE * fator
 	add_child(peca)
-	var malha: MeshInstance3D = peca.find_children("*", "MeshInstance3D", true, false)[0]
+	var malhas := peca.find_children("*", "MeshInstance3D", true, false)
+	if malhas.is_empty():
+		peca.position = apoio
+		return 0.0
+	var malha: MeshInstance3D = malhas[0]
 	var local := global_transform.affine_inverse() * malha.global_transform
 	var caixa := local * malha.get_aabb()
+	for idx in range(1, malhas.size()):
+		var m_extra: MeshInstance3D = malhas[idx]
+		var loc_extra := global_transform.affine_inverse() * m_extra.global_transform
+		caixa = caixa.merge(loc_extra * m_extra.get_aabb())
 	peca.position += apoio - caixa.position - caixa.size * Vector3(0.5, 0, 0.5)
+	if solido:
+		colisao(apoio + Vector3.UP * (caixa.size.y * 0.5), caixa.size)
 	return caixa.size.y

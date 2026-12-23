@@ -10,6 +10,8 @@ const BRASA := Vector3(-4.33, 1.13, -5.38)
 
 var _pecas: Array[Transform3D] = []
 var _tons := PackedColorArray()
+var _letreiro_pecas: Array[Transform3D] = []
+var _letreiro_tons := PackedColorArray()
 var _claridade: OmniLight3D
 var _tempo := 0.0
 
@@ -35,25 +37,42 @@ func _bloco(pos: Vector3, tam: Vector3, cor: String, giro := 0.0, giro_y := 0.0)
 	_tons.append(Color(cor))
 
 
-func _agrupar() -> void:
+func _bloco_letreiro(pos: Vector3, tam: Vector3, cor: String, giro := 0.0) -> void:
+	var base := Basis(Vector3.BACK, giro) * Basis.from_scale(tam)
+	_letreiro_pecas.append(Transform3D(base, pos))
+	_letreiro_tons.append(Color(cor))
+
+
+func _criar_lote_blocos(titulo: String, lista: Array[Transform3D], cores: PackedColorArray, ocultar_cabana := false) -> void:
+	if lista.is_empty():
+		return
 	var lote := MultiMesh.new()
 	lote.transform_format = MultiMesh.TRANSFORM_3D
 	lote.use_colors = true
 	lote.mesh = BoxMesh.new()
-	lote.instance_count = _pecas.size()
-	for i in _pecas.size():
-		lote.set_instance_transform(i, _pecas[i])
-		lote.set_instance_color(i, _tons[i])
+	lote.instance_count = lista.size()
+	for i in lista.size():
+		lote.set_instance_transform(i, lista[i])
+		lote.set_instance_color(i, cores[i])
 	var tinta := StandardMaterial3D.new()
 	tinta.vertex_color_use_as_albedo = true
 	tinta.vertex_color_is_srgb = true
 	var detalhe := MultiMeshInstance3D.new()
-	detalhe.name = "CantariaEFerragens"
+	detalhe.name = titulo
 	detalhe.multimesh = lote
 	detalhe.material_override = tinta
+	if ocultar_cabana:
+		detalhe.add_to_group("ocultar_cabana")
 	add_child(detalhe)
+
+
+func _agrupar() -> void:
+	_criar_lote_blocos("CantariaEFerragens", _pecas, _tons, false)
+	_criar_lote_blocos("LetreiroCabana", _letreiro_pecas, _letreiro_tons, true)
 	_pecas.clear()
 	_tons.clear()
+	_letreiro_pecas.clear()
+	_letreiro_tons.clear()
 
 
 func _soleira() -> void:
@@ -70,16 +89,16 @@ func _soleira() -> void:
 func _letreiro() -> void:
 	# O losango de cobre da empena emoldura uma placa rebitada de ferro.
 	var p := Vector3(-9.5, 4.17, -3.225)
-	_bloco(p, Vector3(0.86, 0.86, 0.095), "292733", PI/4)
+	_bloco_letreiro(p, Vector3(0.86, 0.86, 0.095), "292733", PI/4)
 	for i in 4:
 		var canto := Vector3.UP.rotated(Vector3.BACK, i*PI/2)*0.53
-		_bloco(p+canto+Vector3.BACK*0.057, Vector3.ONE*0.065, "ffc168", PI/4)
+		_bloco_letreiro(p+canto+Vector3.BACK*0.057, Vector3.ONE*0.065, "ffc168", PI/4)
 	# Perfil da bigorna com chifre afilado, cintura e sapata.
 	var frente := p + Vector3.BACK*0.074
-	_bloco(frente+Vector3(0.046,0.092,0), Vector3(0.61,0.134,0.077), "ffc569")
-	_bloco(frente+Vector3(-0.29,0.096,0), Vector3(0.28,0.071,0.066), "ffc569", -0.17)
-	_bloco(frente+Vector3(0.024,-0.048,0), Vector3(0.246,0.186,0.075), "e39846")
-	_bloco(frente+Vector3(0.024,-0.176,0), Vector3(0.44,0.09,0.08), "ffc569")
+	_bloco_letreiro(frente+Vector3(0.046,0.092,0), Vector3(0.61,0.134,0.077), "ffc569")
+	_bloco_letreiro(frente+Vector3(-0.29,0.096,0), Vector3(0.28,0.071,0.066), "ffc569", -0.17)
+	_bloco_letreiro(frente+Vector3(0.024,-0.048,0), Vector3(0.246,0.186,0.075), "e39846")
+	_bloco_letreiro(frente+Vector3(0.024,-0.176,0), Vector3(0.44,0.09,0.08), "ffc569")
 
 
 func _acessorios() -> void:
@@ -149,6 +168,24 @@ func _vida_patio() -> void:
 		_bloco(banco + Vector3(sx, 0.20, 0).rotated(Vector3.UP, -0.06), Vector3(0.11, 0.40, 0.36), "4b2e1e", 0.0, -0.06)
 	_bloco(banco + Vector3(0, 0.18, 0), Vector3(1.16, 0.07, 0.09), "5b3925", 0.0, -0.06)
 	_caixa_colisao("BancoDoPatio", banco, Vector3(1.44, 0.46, 0.42), -0.06)
+
+	# Marco rúnico de viagem rápida (TP Cabana ↔ Acampamento da Montanha) em (-5.5, 0, 2.2).
+	var tp := Vector3(-5.5, 0, 2.2)
+	_bloco(tp + Vector3(0, 0.42, 0), Vector3(0.95, 0.84, 0.95), "515764")
+	_bloco(tp + Vector3(0, 0.88, 0), Vector3(1.06, 0.12, 1.06), "b58a4a")
+	_caixa_colisao("MarcoViagemCabana", tp, Vector3(0.98, 0.96, 0.98))
+	var gema := MeshInstance3D.new()
+	var gm := BoxMesh.new()
+	gm.size = Vector3(0.34, 0.68, 0.34)
+	var gmat := StandardMaterial3D.new()
+	gmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	gmat.albedo_color = Color("46d8ff")
+	gm.material = gmat
+	gema.name = "CristalViagemCabana"
+	gema.mesh = gm
+	gema.position = tp + Vector3(0, 1.28, 0)
+	gema.rotation = Vector3(0.12, 0.45, -0.08)
+	add_child(gema)
 
 
 func _caixa_colisao(titulo: String, pos: Vector3, tam: Vector3, giro_y := 0.0) -> void:

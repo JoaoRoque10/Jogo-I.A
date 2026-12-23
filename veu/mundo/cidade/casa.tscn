@@ -6,16 +6,16 @@
 script = ExtResource("1")
 
 [node name="Porta" type="Marker3D" parent="."]
-position = Vector3(0,0,2)
+position = Vector3(-2.2,0,2.5)
 
 [node name="Saida" type="Marker3D" parent="."]
-position = Vector3(0,0,4)
+position = Vector3(8.5,0,0)
 
 [node name="Dom" type="Marker3D" parent="."]
-position = Vector3(1.2,0,1)
+position = Vector3(-1.2,0,-1.8)
 
 [node name="Irmao" type="Marker3D" parent="."]
-position = Vector3(-1,0,0)
+position = Vector3(-3.4,0,-2.6)
 
 [node name="Familia" type="Marker3D" parent="."]
-position = Vector3(1.4,0,-1)
+position = Vector3(-1.8,0,-4.2)
