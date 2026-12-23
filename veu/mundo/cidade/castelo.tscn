@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/cidade/castelo.gd" id="1"]
+
+[node name="Castelo" type="StaticBody3D"]
+script = ExtResource("1")
+
+[node name="Porta" type="Marker3D" parent="."]
+position = Vector3(0,0,1.5)
+
+[node name="Saida" type="Marker3D" parent="."]
+position = Vector3(0,0,5)
+
+[node name="GuardaEsq" type="Marker3D" parent="."]
+position = Vector3(-4,0,2)
+
+[node name="GuardaDir" type="Marker3D" parent="."]
+position = Vector3(4,0,2)

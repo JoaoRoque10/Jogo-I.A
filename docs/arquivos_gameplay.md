@@ -1,0 +1,70 @@
+# Arquivos da área de gameplay
+
+Comparação com o backup de 389 arquivos na branch jogo_godot. A lista inclui os recursos locais sem commit.
+
+```text
+Editado   veu/mundo/cidade/LEIA-ME.md
+Editado   veu/project.godot
+Editado   veu/README.md
+Novo   docs/arquivos_gameplay.md
+Novo   docs/gameplay.md
+Novo   veu/jogo/astolfo.png
+Novo   veu/jogo/astolfo.png.import
+Novo   veu/jogo/campo.gd
+Novo   veu/jogo/campo.gd.uid
+Novo   veu/jogo/campo.tscn
+Novo   veu/jogo/d.png
+Novo   veu/jogo/d.png.import
+Novo   veu/jogo/dados/aliado.tres
+Novo   veu/jogo/dados/astolfo.tres
+Novo   veu/jogo/dados/dissidente.tres
+Novo   veu/jogo/dados/dom.tres
+Novo   veu/jogo/dados/fraco.tres
+Novo   veu/jogo/dados/fragmento.tres
+Novo   veu/jogo/dados/guerreiro.tres
+Novo   veu/jogo/dados/irmao.tres
+Novo   veu/jogo/dados/ladino.tres
+Novo   veu/jogo/dados/osso.tres
+Novo   veu/jogo/dados/pocao.tres
+Novo   veu/jogo/dados/velho.tres
+Novo   veu/jogo/dom.png
+Novo   veu/jogo/dom.png.import
+Novo   veu/jogo/ficha.gd
+Novo   veu/jogo/ficha.gd.uid
+Novo   veu/jogo/irmao.png
+Novo   veu/jogo/irmao.png.import
+Novo   veu/jogo/item.gd
+Novo   veu/jogo/item.gd.uid
+Novo   veu/jogo/modelos/Barbarian_barbarian_texture.png
+Novo   veu/jogo/modelos/Barbarian_barbarian_texture.png.import
+Novo   veu/jogo/modelos/Barbarian.glb
+Novo   veu/jogo/modelos/Barbarian.glb.import
+Novo   veu/jogo/modelos/KayKit_Adventurers_2.0_FREE.txt
+Novo   veu/jogo/modelos/KayKit_Skeletons_1.1_FREE.txt
+Novo   veu/jogo/modelos/Rig_Medium_General.glb
+Novo   veu/jogo/modelos/Rig_Medium_General.glb.import
+Novo   veu/jogo/modelos/Rig_Medium_MovementBasic.glb
+Novo   veu/jogo/modelos/Rig_Medium_MovementBasic.glb.import
+Novo   veu/jogo/modelos/Rogue_Hooded_rogue_texture.png
+Novo   veu/jogo/modelos/Rogue_Hooded_rogue_texture.png.import
+Novo   veu/jogo/modelos/Rogue_Hooded.glb
+Novo   veu/jogo/modelos/Rogue_Hooded.glb.import
+Novo   veu/jogo/modelos/Rogue_rogue_texture.png
+Novo   veu/jogo/modelos/Rogue_rogue_texture.png.import
+Novo   veu/jogo/modelos/Rogue.glb
+Novo   veu/jogo/modelos/Rogue.glb.import
+Novo   veu/jogo/modelos/Skeleton_Minion_skeleton_texture.png
+Novo   veu/jogo/modelos/Skeleton_Minion_skeleton_texture.png.import
+Novo   veu/jogo/modelos/Skeleton_Minion.glb
+Novo   veu/jogo/modelos/Skeleton_Minion.glb.import
+Novo   veu/jogo/modelos/Skeleton_Warrior_skeleton_texture.png
+Novo   veu/jogo/modelos/Skeleton_Warrior_skeleton_texture.png.import
+Novo   veu/jogo/modelos/Skeleton_Warrior.glb
+Novo   veu/jogo/modelos/Skeleton_Warrior.glb.import
+Novo   veu/jogo/painel.gd
+Novo   veu/jogo/painel.gd.uid
+Novo   veu/jogo/validar_campo.gd
+Novo   veu/jogo/validar_campo.gd.uid
+Novo   veu/jogo/vista.gd
+Novo   veu/jogo/vista.gd.uid
+```

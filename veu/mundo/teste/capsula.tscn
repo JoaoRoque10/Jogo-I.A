@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/teste/capsula.gd" id="1"]
+
+[sub_resource type="CapsuleShape3D" id="Corpo"]
+radius = 0.39
+height = 1.82
+
+[sub_resource type="StandardMaterial3D" id="Esmalte"]
+albedo_color = Color(0.93,0.8,0.54,1)
+metallic = 0.22
+roughness = 0.36
+
+[sub_resource type="CapsuleMesh" id="Forma"]
+material = SubResource("Esmalte")
+radius = 0.39
+height = 1.82
+
+[sub_resource type="StandardMaterial3D" id="Metal"]
+albedo_color = Color(0.11,0.27,0.26,1)
+
+[sub_resource type="CylinderMesh" id="Faixa"]
+material = SubResource("Metal")
+top_radius = 0.397
+bottom_radius = 0.397
+height = 0.32
+
+[node name="Capsula" type="CharacterBody3D"]
+script = ExtResource("1")
+floor_snap_length = 0.42
+floor_constant_speed = true
+floor_max_angle = 0.78
+
+[node name="Fisica" type="CollisionShape3D" parent="."]
+position = Vector3(0,0.91,0)
+shape = SubResource("Corpo")
+
+[node name="Forma" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.91,0)
+mesh = SubResource("Forma")
+
+[node name="Faixa" type="MeshInstance3D" parent="."]
+position = Vector3(0,1.15,0)
+mesh = SubResource("Faixa")

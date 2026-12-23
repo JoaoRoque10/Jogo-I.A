@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mundo/cidade/centro.gd" id="1"]
+
+[node name="Centro" type="StaticBody3D"]
+script = ExtResource("1")
+
+[node name="Praca" type="Marker3D" parent="."]
+position = Vector3(0,0,7.5)
+
+[node name="Volta" type="Marker3D" parent="."]
+position = Vector3(0,0,18)
+
+[node name="Castelo" type="Marker3D" parent="."]
+position = Vector3(0,0,-18)
+
+[node name="Forja" type="Marker3D" parent="."]
+position = Vector3(-18,0,0)
+
+[node name="Comercio" type="Marker3D" parent="."]
+position = Vector3(18,0,0)
+
+[node name="Biblioteca" type="Marker3D" parent="."]
+position = Vector3(-15,0,-17)

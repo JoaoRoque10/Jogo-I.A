@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://jogo/ficha.gd" id="1"]
+[resource]
+script = ExtResource("1")
+nome = "Dissidente"
+modelo = "Rogue"
+pv = 16
+defesa = 13
+foco = 2
+forca = 10
+destreza = 16
+arma = "Adaga"
+dado = 6

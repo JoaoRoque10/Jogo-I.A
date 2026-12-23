@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://jogo/ficha.gd" id="1"]
+[resource]
+script = ExtResource("1")
+nome = "Dom"
+modelo = "Barbarian"
+pv = 18
+defesa = 13
+foco = 1
+forca = 14
+destreza = 10
+arma = "Martelo"
+dado = 6
