@@ -50,10 +50,10 @@ func volume() -> void:
 			var dist_x: float = 26.0 + i * 10.5
 			var h_rocha := rng.randf_range(58.0, 94.0) - i * 1.4
 			_parede(formas, Vector3(lado * dist_x, 4.0, -334.0 - (i % 3) * 2.5), Vector3(11.5, h_rocha, 13.0))
-		# Paredões rochosos laterais envolvendo a caverna (bem fora das salas jogáveis).
+		# Paredões rochosos laterais envolvendo a caverna (bem fora das salas jogáveis e do Subsolo).
 		for j in 7:
 			var z_lat: float = -346.0 - j * 14.0
-			var x_lat: float = -72.0 if lado < 0 else 124.0
+			var x_lat: float = -72.0 if lado < 0 else (136.0 if z_lat < -378.0 else 124.0)
 			_parede(formas, Vector3(x_lat, 4.0, z_lat), Vector3(16.0, rng.randf_range(72.0, 106.0), 18.0))
 		# Encosta sul ao lado da cabeceira da ponte.
 		for i in 4:
@@ -66,10 +66,11 @@ func volume() -> void:
 		var y_base := 47.0 + 0.55 * sy
 		_parede(formas, Vector3(x_arc, y_base, -333.5), Vector3(11.5, sy, 11.5))
 
-	# Paredão traseiro rochoso atrás do Castelo e da Biblioteca.
+	# Paredão traseiro rochoso atrás do Castelo e da Biblioteca (preserva o bolsão do Subsolo atrás das Minas).
 	for i in range(-10, 11):
-		_parede(formas, Vector3(i * 13, 8, -442), Vector3(18, rng.randf_range(80, 128), 20))
-		if absi(i) > 2:
+		var z_fundo := -456.0 if i >= 5 else -442.0
+		_parede(formas, Vector3(i * 13, 8, z_fundo), Vector3(18, rng.randf_range(80, 128), 20))
+		if absi(i) > 2 and i < 5:
 			_parede(formas, Vector3(i * 13, 4, -422), Vector3(14, rng.randf_range(58, 94), 15))
 
 	# --- INTERIOR DA CAVERNA (FIEL ÀS IMAGENS CONCEITUAIS) ---
@@ -139,9 +140,9 @@ func _patamares_caverna() -> void:
 		_terraço_rocha(Vector3(x_l, 45.0, -399.0), 0.0, 12.0, 7.2, true)
 		_escadaria_parede(Vector3(x_l + 5.5, 38.0, -396.5), 0.0, 7.5)
 
-	# Paredão Leste além das Minas (x = +108, olhando para -X).
+	# Paredão Leste além das Minas (evita z <= -380 para não invadir a Ala Leste do Subsolo).
 	for nivel in [26.0, 38.0, 49.0]:
-		for i in 4:
+		for i in 2:
 			var z := -354.0 - i * 13.0
 			_terraço_rocha(Vector3(108.0, nivel, z), -PI * 0.5, 11.2, 7.5, i % 2 == 1)
 

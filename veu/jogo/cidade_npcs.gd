@@ -364,12 +364,16 @@ func dados_dialogo() -> Dictionary:
 				ops.append(["Vender 1 Osso Antigo (+2 moedas)", "cid_venda/osso"])
 			if s.itens.fragmento > 0:
 				ops.append(["Vender 1 Fragmento (+3 moedas)", "cid_venda/fragmento"])
+			if s.itens.get("minerio_ferro", 0) > 0:
+				ops.append(["Vender 1 Minério de Ferro Bruto (+4 moedas)", "cid_venda/minerio_ferro"])
+			if s.itens.get("reliquia", 0) > 0:
+				ops.append(["Vender 1 Relíquia Anã Antiga (+20 moedas)", "cid_venda/reliquia"])
 
 		"escriba":
 			desc = "«A montanha abriga todos os clãs anões em níveis sobrepostos: a Grande Forja no miolo, as oficinas e casas ao redor, o Bairro Alto nas galerias superiores e as dungeons de mineração nas profundezas.»"
 
 		"capataz":
-			desc = "«Aqui embaixo ficam as entradas das cavernas de Mineração e Dungeons — é lá dentro que os Golens de Pedra e os veios mais ricos se escondem. Prepare comida, poções e uma picareta no Comércio antes de descer!»"
+			desc = "«As três bocas adiante levam direto ao subsolo: Oeste vai à Galeria dos Veios de Cristal (mineração e 8 Runas), Leste à Cripta dos Anões Caídos (puzzles e cofre) e o Centro desce à Ponte de Lava do Golem de Pedra! Examine a Marca de Ferreiro e os trilhos dos 10 mineradores antes de entrar.»"
 
 		"guarda_esq", "guarda_dir":
 			desc = "«O Salão Real no topo da montanha guarda o trono dos anões. Apenas a coroa destas torres aparece do lado de fora da serra.»"
@@ -489,6 +493,20 @@ func executar(k: String) -> bool:
 				s.itens.fragmento -= 1
 				s.ouro += 3
 				g.logar("Vendeu 1 Fragmento (+3 moedas).")
+			g.menu = "npc_cidade"
+			return true
+		"cid_venda/minerio_ferro":
+			if s.itens.get("minerio_ferro", 0) > 0:
+				s.itens["minerio_ferro"] -= 1
+				s.ouro += 4
+				g.logar("Vendeu 1 Minério de Ferro Bruto (+4 moedas).")
+			g.menu = "npc_cidade"
+			return true
+		"cid_venda/reliquia":
+			if s.itens.get("reliquia", 0) > 0:
+				s.itens["reliquia"] -= 1
+				s.ouro += 20
+				g.logar("Vendeu 1 Relíquia Anã Antiga (+20 moedas)!")
 			g.menu = "npc_cidade"
 			return true
 	return false

@@ -215,3 +215,9 @@ func _recortar(p: Vector3) -> void:
 			v.visible = not dentro_bib
 		elif v.get_parent() == $Cidade/BairroAlto:
 			v.visible = (p.y >= 37.9) or (local.z > limite)
+	# Culling inteligente do Subsolo: oculta superfície/cidade distante quando o jogador entra fundo nas dungeons.
+	var no_subsolo := p.x > 58.0 and p.z < -381.5
+	for caminho in ["Exterior/Terreno", "Exterior/Patio", "Exterior/Paisagem", "Exterior/Arredores", "PrimeiraMetade", "Cidade/Acampamento", "Cidade/Chegada", "Cidade/CasaDom", "Cidade/Biblioteca", "Cidade/SegundaMetade", "Cidade/BairroAlto"]:
+		var n := get_node_or_null(caminho)
+		if n:
+			n.visible = not no_subsolo

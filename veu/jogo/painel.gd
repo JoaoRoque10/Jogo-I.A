@@ -368,12 +368,13 @@ func atualizar() -> void:
 	if prompt_box.visible and prompt_txt.text != prompt_str:
 		prompt_txt.text = prompt_str
 
-	# Barra de Chefe do Golem de Pedra nas Minas.
+	# Barra de Chefe do Golem de Pedra no Abismo das Minas.
 	var boss_on: bool = g.golem != null and g.golem.ativo and g.golem.vivo and g.menu == ""
 	boss_box.visible = boss_on
 	if boss_on:
 		boss_fill.size.x = 536.0 * clampf(float(g.golem.pv) / float(g.golem.PV_MAX), 0.0, 1.0)
-		boss_txt.text = "◆ GOLEM DE PEDRA DAS MINAS  ·  %d / %d PV   (Botão Esq: Atacar · Q: Giro)" % [g.golem.pv, g.golem.PV_MAX]
+		var ftxt := "  ·  FASE 2 (FÚRIA CRISTALINA)" if g.golem.fase == 2 else ""
+		boss_txt.text = "◆ GOLEM DE PEDRA%s  ·  %d / %d PV   (Clique Esq · Q: Giro)" % [ftxt, g.golem.pv, g.golem.PV_MAX]
 
 	# Dirty-check do restante da HUD (alta performance em PCs leves).
 	var lider: String = s.lider
@@ -409,6 +410,10 @@ func atualizar() -> void:
 				_montar_diario_bg3()
 			elif g.menu == "bau_acampamento":
 				_montar_bau_bg3()
+			elif g.menu == "puzzle":
+				pass # Renderizado por puzzles_ui.gd em sua própria CanvasLayer.
+			elif g.menu == "dialogo" and not _dialogo_custom.is_empty():
+				_montar_dialogo_retrato(_dialogo_custom)
 			elif g.menu == "npc_cidade" and g.cidade_npcs:
 				_montar_dialogo_retrato(g.cidade_npcs.dados_dialogo())
 			elif g.menu == "forja":
@@ -689,6 +694,12 @@ func _listar_itens_inventario() -> Array:
 		todos.append({"id": "ensopado", "curto": "Ensopado", "icone": "ensopado", "qtd": s.itens.ensopado, "cat": "consumivel", "cor": Color("d96a2b")})
 	if s.itens.get("cristal", 0) > 0:
 		todos.append({"id": "cristal", "curto": "Cristal Azul", "icone": "cristal", "qtd": s.itens.cristal, "cat": "material", "cor": Color("46d8ff")})
+	if s.itens.get("minerio_ferro", 0) > 0:
+		todos.append({"id": "minerio_ferro", "curto": "Minério Ferro", "icone": "fragmento", "qtd": s.itens.minerio_ferro, "cat": "material", "cor": Color("8fa0b5")})
+	if s.itens.get("peca_brasao", 0) > 0:
+		todos.append({"id": "peca_brasao", "curto": "9ª Peça Brasão", "icone": "selo", "qtd": s.itens.peca_brasao, "cat": "material", "cor": Color("66e8ff")})
+	if s.itens.get("reliquia", 0) > 0:
+		todos.append({"id": "reliquia", "curto": "Relíquia Anã", "icone": "ouro", "qtd": s.itens.reliquia, "cat": "material", "cor": OURO})
 	if s.itens.fragmento > 0:
 		todos.append({"id": "fragmento", "curto": "Fragmento", "icone": "fragmento", "qtd": s.itens.fragmento, "cat": "material", "cor": OURO_SUAVE})
 	if s.itens.osso > 0:
@@ -755,8 +766,32 @@ func _detalhes_item(id: String) -> Dictionary:
 				"nome": "Picareta de Mineração Anã",
 				"icone": "picareta",
 				"tipo": "Ferramenta · Dungeons & Mineração",
-				"valor_txt": "Equipamento permanente",
-				"desc": "Picareta de aço anão comprada na Botica & Lapidaria. Pronta para extrair minérios e cristais raros dentro das futuras dungeons das Minas.",
+				"valor_txt": "Rendimento 2× nos veios",
+				"desc": "Picareta de aço anão comprada na Botica & Lapidaria. Dobra o rendimento de Ferro, Ouro e Cristal Azul-Ciano na Ala Oeste das Minas.",
+			}
+		"minerio_ferro":
+			return {
+				"nome": "Minério de Ferro Bruto (%d)" % s.itens.get("minerio_ferro", 0),
+				"icone": "fragmento",
+				"tipo": "Minério · Galeria Oeste",
+				"valor_txt": "Venda por 4 moedas na Botica",
+				"desc": "Ferro denso extraído dos veios da Galeria dos Veios de Cristal. Muito procurado pela Botica & Lapidaria.",
+			}
+		"peca_brasao":
+			return {
+				"nome": "9ª Peça do Brasão Anão (Engrenagem)",
+				"icone": "selo",
+				"tipo": "Item de Puzzle · Cripta Leste",
+				"valor_txt": "Encaixa no Portão do Cofre",
+				"desc": "Placa de bronze com relevo de engrenagem recolhida no altar da Sala das Estátuas. Completa o Brasão Deslizante 3×3 do Cofre.",
+			}
+		"reliquia":
+			return {
+				"nome": "Relíquia Anã Antiga (%d)" % s.itens.get("reliquia", 0),
+				"icone": "ouro",
+				"tipo": "Tesouro · Cofre da Cripta",
+				"valor_txt": "Venda por 20 moedas na Botica",
+				"desc": "Artefato real recuperado do Cofre dos Anões Caídos após desvendar o Brasão 3×3.",
 			}
 		"cristal":
 			return {
@@ -918,6 +953,15 @@ func responder(k: String) -> void:
 	_ult_hud_chave = ""
 
 
+var _dialogo_custom := {}
+
+
+func mostrar_retrato(retrato: String, titulo: String, cargo: String, desc: String, ops: Array) -> void:
+	_dialogo_custom = {"retrato": retrato, "titulo": titulo, "cargo": cargo, "desc": desc, "ops": ops}
+	_anterior_menu = "!"
+	g.menu = "dialogo"
+
+
 func _montar_dialogo_retrato(dados: Dictionary) -> void:
 	var back := ColorRect.new()
 	back.color = Color("04060a88")
@@ -946,7 +990,9 @@ func _montar_dialogo_retrato(dados: Dictionary) -> void:
 	desc.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	for i in ops.size():
 		var par = ops[i]
-		botao(box, 22, 204 + 48 * i, 636, 42, par[0], responder.bind(par[1]), 14)
+		var acao = par[1]
+		var cb: Callable = acao if acao is Callable else responder.bind(acao)
+		botao(box, 22, 204 + 48 * i, 636, 42, par[0], cb, 14)
 
 
 func _montar_diario_bg3() -> void:
@@ -977,11 +1023,11 @@ func _montar_diario_bg3() -> void:
 
 	var eq: Dictionary = g.equips_atual()
 	var etapas := [
-		[s.bau.get("pocao", 0) + s.bau.get("pao", 0) + s.bau.get("queijo", 0) + s.bau.get("ensopado", 0) + s.bau.get("fragmento", 0) > 0, "Acampamento (antes da ponte): Salvar, Descansar, Baú de Itens e TP para a Cabana."],
-		[eq.arma_bonus >= 2 or eq.def_extra >= 1 or eq.pv_extra >= 6, "Comércio · Loja 1 (Armeiro Dain): Lança Rúnica (+2), Escudo (+1 Def) e Elmo (+6 PV)."],
-		[s.itens.get("pao", 0) + s.itens.get("queijo", 0) + s.itens.get("ensopado", 0) > 0, "Comércio · Loja 2 (Cozinha da Helga): Pão Anão, Queijo Curado e Ensopado da Montanha."],
-		[eq.picareta or eq.foco_extra >= 1, "Comércio · Loja 3 (Botica & Lapidaria): Poções, Amuleto (+1 Foco) e Picareta de Mineração."],
-		[false, "Minas (parte inferior): Átrio das futuras Dungeons de Mineração e Caverna do Golem de Pedra."],
+		[s.marcas.get("pista_dom_vista", false) or s.marcas.get("pista_astolfo_vista", false), "Entrada das Minas: Examine a Marca de Ferreiro de Dom e os Trilhos dos 10 Mineradores."],
+		[s.marcas.get("puzzle_runas", false), "Ala Oeste (Galeria dos Veios): Minere Ferro/Ouro/Cristal e resolva o Pedestal Octogonal de 8 Runas."],
+		[s.marcas.get("puzzle_espadas", false), "Ala Leste (Cripta · Sala 1): Alinhe as 3 armas no puzzle Girar de Espadas e pegue a 9ª Peça."],
+		[s.marcas.get("puzzle_brasao", false), "Ala Leste (Cofre): Monte o Brasão Deslizante 3×3, enfrente o Baú Mímico e saqueie a Relíquia."],
+		[golem_ok and cristais >= 3, "Ala Central (Abismo): Derrote o Golem de Pedra 3D e colete os 3 Cristais Primordiais (%d/3)." % cristais],
 	]
 	for i in etapas.size():
 		var feito: bool = etapas[i][0]
