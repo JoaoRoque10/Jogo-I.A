@@ -1,0 +1,32 @@
+{
+	"astolfo": {
+		"nome": "Astolfo",
+		"nivel": 1,
+		"pv": 26,
+		"pv_max": 26,
+		"xp": 0,
+		"defesa": 14,
+		"foco": 2,
+		"moedas": 12,
+		"atributos": {"FOR": 16, "DES": 8, "CON": 14, "INT": 12, "SAB": 10, "CAR": 14},
+		"treinamentos": ["Intimidação", "Enganação", "Atletismo"],
+		"talentos": ["Presença ameaçadora"],
+		"arma": "cauda_do_abismo"
+	},
+	"itens": {
+		"cauda_do_abismo": {"nome": "Cauda do Abismo", "tipo": "Lança", "atributo": "FOR", "dano": "1d8", "alcance": 2}
+	},
+	"cabana": {
+		"nome": "A cabana",
+		"anao": {
+			"nome": "Velho anão",
+			"verbo": "Falar",
+			"texto": "Há caminhos perigosos por aqui, estrangeiro. Escolha bem para onde vai."
+		},
+		"provisoes": {
+			"nome": "Provisões",
+			"verbo": "Examinar",
+			"texto": "Alimento recebido na cabana."
+		}
+	}
+}

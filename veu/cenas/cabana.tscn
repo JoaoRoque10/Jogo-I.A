@@ -1,0 +1,124 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/sala.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/cabana.gd" id="2"]
+[ext_resource type="PackedScene" path="res://cenas/astolfo.tscn" id="3"]
+[ext_resource type="Script" path="res://scripts/orbita.gd" id="4"]
+[ext_resource type="Texture2D" path="res://arte/anao.svg" id="5"]
+[ext_resource type="Script" path="res://scripts/mesa.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/interface.gd" id="7"]
+[ext_resource type="Texture2D" path="res://arte/scene.png" id="8"]
+
+[sub_resource type="Environment" id="Ambiente"]
+background_mode = 3
+background_canvas_max_layer = -1
+ambient_light_source = 2
+ambient_light_color = Color(0.71, 0.76, 0.89, 1)
+ambient_light_energy = 0.28
+
+[sub_resource type="CapsuleShape3D" id="Anao"]
+height = 1.4
+radius = 0.4
+
+[sub_resource type="BoxShape3D" id="Mesa"]
+size = Vector3(2.5, 0.96, 1.42)
+
+[sub_resource type="StandardMaterial3D" id="Sombra"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.01, 0.01, 0.02, 0.64)
+
+[sub_resource type="CylinderMesh" id="Disco"]
+material = SubResource("Sombra")
+top_radius = 0.49
+bottom_radius = 0.49
+height = 0.005
+
+[node name="Cabana" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Exterior" type="CanvasLayer" parent="."]
+layer = -2
+
+[node name="Paisagem" type="TextureRect" parent="Exterior"]
+modulate = Color(0.27, 0.32, 0.39, 1)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("8")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+environment = SubResource("Ambiente")
+
+[node name="Luar" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-63, -34, 0)
+light_color = Color(0.82, 0.86, 1, 1)
+light_energy = 0.28
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 45.0
+
+[node name="Cenario" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Astolfo" parent="." instance=ExtResource("3")]
+position = Vector3(0.22, 0.01, 1.6)
+
+[node name="Orbita" type="Node3D" parent="." node_paths=PackedStringArray("alvo")]
+position = Vector3(0.22, 0.91, 1.6)
+rotation_degrees = Vector3(0, 30, 0)
+script = ExtResource("4")
+alvo = NodePath("../Astolfo")
+
+[node name="Camera" type="Camera3D" parent="Orbita"]
+position = Vector3(0, 14.107, 19.416)
+rotation_degrees = Vector3(-36, 0, 0)
+projection = 1
+size = 9.5
+current = true
+
+[node name="Anao" type="StaticBody3D" parent="."]
+position = Vector3(-2.85, 0, -0.87)
+
+[node name="Colisao" type="CollisionShape3D" parent="Anao"]
+position = Vector3(0, 0.7, 0)
+shape = SubResource("Anao")
+
+[node name="Sprite" type="Sprite3D" parent="Anao"]
+position = Vector3(0, 0.78, 0)
+texture_filter = 3
+pixel_size = 0.0038
+billboard = 2
+texture = ExtResource("5")
+
+[node name="Sombra" type="MeshInstance3D" parent="Anao"]
+position = Vector3(0, 0.025, 0)
+mesh = SubResource("Disco")
+cast_shadow = 0
+
+[node name="Provisoes" type="StaticBody3D" parent="."]
+position = Vector3(2.75, 0, -0.71)
+
+[node name="Colisao" type="CollisionShape3D" parent="Provisoes"]
+position = Vector3(0, 0.48, 0)
+shape = SubResource("Mesa")
+
+[node name="Mesa" type="Node3D" parent="Provisoes"]
+script = ExtResource("6")
+
+[node name="Tela" type="CanvasLayer" parent="."]
+layer = 1
+
+[node name="Interface" type="Control" parent="Tela"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("7")
