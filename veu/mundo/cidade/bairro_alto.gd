@@ -74,8 +74,11 @@ func detalhar() -> void:
 	# Ponte panorâmica detalhada com arcos inferiores e braseiros.
 	corte = 22.0
 	ladrilho(0.0, 20.65, 23, 2, 2.0, 6.0)
-	for sx in [-12.0, 0.0, 12.0]:
-		arco(Vector3(sx, 0.0, 20.65), 4.8, 1.4, 0.85, 4.6, BORDA)
+	# Coroas a 5,45 m, dentro da laje (4,96 a 6 m). O arco central mais
+	# aberto preserva a largura da rampa de chegada à altura da cabeça.
+	for sx in [-14.0, 0.0, 14.0]:
+		var raio := 7.5 if sx == 0.0 else 4.8
+		arco(Vector3(sx, 3.2 - raio, 20.65), raio, 1.4, 0.85, 4.6, BORDA)
 		bloco(Vector3(sx, 6.05, 20.65), Vector3(1.6, 0.04, 1.6), OURO, false, Vector3(0, PI * 0.25, 0))
 	for bx in [-16.0, -6.0, 6.0, 16.0]:
 		braseiro(Vector3(bx, 6.0, 18.05))

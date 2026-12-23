@@ -37,6 +37,36 @@ func _amostras() -> PackedVector3Array:
 	return pontos
 
 
+func _passarelas(cidade: Node3D) -> int:
+	# A colisão ignora cantaria e arcos decorativos. Confira também os blocos
+	# dos lotes, mesmo quando a câmera oculta a ponte vista do andar de baixo.
+	# Nas passarelas, faixa central de 3,4 m entre 10 cm e 2 m sobre o piso.
+	var faixas := {
+		"Rampa sob a ponte": AABB(Vector3(-5.3,32.2,-349.5), Vector3(10.6,1.8,4.4)),
+		"Ponte panorâmica": AABB(Vector3(-25,38.1,-349.05), Vector3(50,1.9,3.4)),
+		"Passarela oeste": AABB(Vector3(-44.2,38.1,-383), Vector3(3.4,1.9,25)),
+		"Passarela leste": AABB(Vector3(43.8,38.1,-383), Vector3(3.4,1.9,25)),
+	}
+	var obstaculos := {}
+	for lote: MultiMeshInstance3D in cidade.find_children("*","MultiMeshInstance3D",true,false):
+		var mm := lote.multimesh
+		if not mm.mesh is BoxMesh:
+			continue
+		var caixa := mm.mesh.get_aabb()
+		for i in mm.instance_count:
+			var pose := lote.global_transform * mm.get_instance_transform(i)
+			var bloco := pose * caixa
+			for nome in faixas:
+				# Teste também nos eixos da peça para não acusar o telhado inclinado da casa.
+				var faixa: AABB = faixas[nome]
+				if faixa.intersects(bloco) and caixa.intersects(pose.affine_inverse() * faixa):
+					obstaculos[nome] = "%s em %s" % [lote.get_parent().name, bloco.get_center()]
+	for nome in obstaculos:
+		push_error("%s obstruída por %s" % [nome, obstaculos[nome]])
+	print("Passarelas | Faixas: %d | Falhas: %d" % [faixas.size(), obstaculos.size()])
+	return obstaculos.size()
+
+
 func _validar() -> void:
 	var mundo := CENA.instantiate()
 	root.add_child(mundo)
@@ -49,6 +79,7 @@ func _validar() -> void:
 	for parte: MeshInstance3D in capsula.get_node("Astolfo").find_children("*", "MeshInstance3D", true, false):
 		parte.material_override = verde
 
+	var obstrucoes := _passarelas(mundo.get_node("Cidade"))
 	var falhas := 0
 	var pontos := _amostras()
 	var vistas := PackedVector2Array()
@@ -56,6 +87,7 @@ func _validar() -> void:
 	var percurso := pontos.size()
 	# Inclui as projeções dos telhados, toldos, grades da forja e escoras das minas.
 	for lugar in [
+		Vector3(-42,38,-381), Vector3(0,38,-347.35),
 		Vector3.ZERO, Vector3(-9.5,0,-2.2), Vector3(-3.45,6,-139), Vector3(0,6,-148),
 		Vector3(-10,28,-288), Vector3(0,28,-310), Vector3(0,28,-328), Vector3(0,32,-361),
 		Vector3(-36,32,-368), Vector3(-15,32,-390), Vector3(34,32,-368),
@@ -93,4 +125,4 @@ func _validar() -> void:
 				push_error("Verifique a câmera em %s, ângulos %s" % [p, vistas[i]])
 			falhas += 1
 	print("Câmera | Amostras: %d | Falhas: %d" % [pontos.size(), falhas])
-	quit(1 if falhas else 0)
+	quit(1 if falhas or obstrucoes else 0)

@@ -50,7 +50,9 @@ func detalhar() -> void:
 		for k in 3:
 			var z_t := -6.0 - k * 5.5
 			var y_t := (k + 1) * 1.15
-			bloco(Vector3(lado * 6.4, y_t + 3.2, z_t), Vector3(1.2, 8.0, 1.4), PEDRA)
+			# O último par termina na laje da ponte panorâmica (piso a 10 m).
+			var altura := 6.4 if k == 2 else 8.0
+			bloco(Vector3(lado * 6.4, y_t - 0.8 + altura * 0.5, z_t), Vector3(1.2, altura, 1.4), PEDRA)
 			bloco(Vector3(lado * 5.85, y_t + 4.8, z_t), Vector3(0.25, 0.25, 1.45), OURO)
 	corte = 4
 	cantaria(0, 1.92, 16, 5.5, 8.2)

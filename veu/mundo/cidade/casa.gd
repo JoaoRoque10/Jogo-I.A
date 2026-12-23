@@ -38,9 +38,10 @@ func detalhar() -> void:
 	ladrilho(0, 0, 12, 12)
 	# Paredão de cantaria ao fundo do bairro residencial dentro da rocha.
 	bloco(Vector3(-11.9, 4.5, 0), Vector3(0.6, 9.0, 24.0), PEDRA)
-	bloco(Vector3(0, 4.5, -11.9), Vector3(24.0, 9.0, 0.6), PEDRA)
-	cantaria(0, -11.52, 23.6, 8.8)
-	friso(0, 7.6, -11.3, 23.6)
+	# A passarela oeste cruza esta parede. A face inferior da laje está a 4,96 m.
+	bloco(Vector3(0, 2.48, -11.9), Vector3(24.0, 4.96, 0.6), PEDRA)
+	cantaria(0, -11.52, 23.6, 4.9)
+	friso(0, 4.4, -11.3, 23.6)
 
 	# --- DETALHES EXTERNOS DA CASA DE DOM ---
 	cantaria(-2.2, -6.9, 10.4, 4.2)
