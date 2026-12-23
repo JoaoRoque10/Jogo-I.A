@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://mundo/cidade/biblioteca.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://mundo/cidade/castelo.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://mundo/cidade/minas.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://mundo/subsolo/complexo_subsolo.tscn" id="13"]
 
 [node name="Cidade" type="Node3D"]
 
@@ -49,3 +50,6 @@ script = ExtResource("11")
 [node name="BairroAlto" type="StaticBody3D" parent="."]
 position = Vector3(0,32,-368)
 script = ExtResource("12")
+
+[node name="Subsolo" parent="." instance=ExtResource("13")]
+position = Vector3(90,24,-380)

@@ -217,6 +217,7 @@ var painel
 var interacoes
 var cidade_npcs
 var golem
+var subsolo
 var concluido=false
 var rolagens=[]
 var prazo=0.0
@@ -233,7 +234,7 @@ func equips_atual():
 		s.equips={"arma_bonus":0,"def_extra":0,"foco_extra":0,"pv_extra":0,"picareta":false,"arma_nome":""}
 	for k in [["pv_extra",0],["picareta",false]]:
 		if not s.equips.has(k[0]): s.equips[k[0]]=k[1]
-	for it in ["cristal","pao","queijo","ensopado"]:
+	for it in ["cristal","pao","queijo","ensopado","minerio_ferro","peca_brasao","reliquia"]:
 		if not s.itens.has(it): s.itens[it]=0
 	if not s.has("bau"):
 		s.bau={"pocao":0,"osso":0,"fragmento":0,"cristal":0,"pao":0,"queijo":0,"ensopado":0}
@@ -437,6 +438,9 @@ func iniciar():
 	golem=preload("res://jogo/golem_minas.gd").new()
 	add_child(golem)
 	golem.configurar(self)
+	subsolo=preload("res://jogo/subsolo_sistemas.gd").new()
+	add_child(subsolo)
+	subsolo.configurar(self)
 	painel=preload("res://jogo/painel.gd").new()
 	add_child(painel)
 	painel.montar(self)
@@ -476,6 +480,7 @@ func _physics_process(dt):
 	if interacoes: interacoes.passo_velho(dt)
 	if cidade_npcs: cidade_npcs.passo(dt)
 	if golem: golem.passo(dt)
+	if subsolo: subsolo.passo(dt)
 	circulo.visible=s.zona and modo=="campo" and not s.dentro
 	raio.visible=modo=="luta" and not concluido and passos>0.06
 	if raio.visible:
@@ -522,6 +527,12 @@ func restaurar(id):
 	s.fichas[id].foco=foco_max(id)
 	s.fichas[id].guarda=false
 	anim[id].play("Idle_A")
+	if id==HER and subsolo: subsolo.regenerar_veios()
+
+func fechar_menu():
+	menu=""
+	if subsolo and subsolo.puzzles_ui and subsolo.puzzles_ui.ativo:
+		subsolo.puzzles_ui.fechar()
 
 func encerrar():
 	modo="campo"
@@ -561,11 +572,18 @@ func eventos():
 
 func objetivo():
 	if golem and golem.ativo and golem.vivo:
-		return "◆ Combate nas Minas  ·  Derrote o Golem de Pedra (%d/%d PV)"%[golem.pv,golem.PV_MAX]
+		var ftxt := " · FASE 2" if golem.fase == 2 else ""
+		return "◆ Abismo das Minas  ·  Golem de Pedra%s (%d/%d PV)"%[ftxt,golem.pv,golem.PV_MAX]
+	if subsolo and subsolo.tem_inimigo_ativo():
+		return "◆ Combate no Subsolo  ·  Clique Esq: Atacar  ·  Q: Giro"
 	if dist(s.lider,"velho")<=3.7: return "E   •   Ferreiro      /      Farm à direita da placa Lago" if s.zona else "E   •   Ferreiro"
 	if s.dentro: return arena.titulo()
 	if golem and golem.cristal_proximo()>=0:
-		return "E   •   Coletar Cristal Azul das Minas (%d/3)"%s.itens.get("cristal",0)
+		return "E   •   Coletar Cristal Primordial (%d/3)"%s.itens.get("cristal",0)
+	if subsolo:
+		var sub_pt=subsolo.interacao_proxima(pos(s.lider))
+		if not sub_pt.is_empty():
+			return "E   •   %s (%s)"%[sub_pt.verbo,sub_pt.titulo]
 	if cidade_npcs:
 		var npc=cidade_npcs.mais_proximo()
 		if not npc.is_empty():
@@ -592,6 +610,10 @@ func interagir():
 		var ci=golem.cristal_proximo()
 		if ci>=0:
 			golem.coletar_cristal(ci)
+			return
+	if subsolo:
+		var sub_pt=subsolo.interacao_proxima(pos(s.lider))
+		if not sub_pt.is_empty() and subsolo.executar_interacao(sub_pt.id):
 			return
 	if dist(s.lider,"velho")<=3.7: menu="forja"
 	elif cidade_npcs and cidade_npcs.tentar_interagir(): pass
@@ -868,7 +890,10 @@ func debug_ops():
 		ops.append(["Ir ao Bairro Alto (parte superior)","ir_alto"])
 		ops.append(["Ir ao Comércio (3 Lojas)","ir_comercio"])
 		ops.append(["Ir à Casa de Dom (dentro da cidade)","ir_dom"])
-		ops.append(["Ir às Minas (entrada das dungeons)","ir_minas"])
+		ops.append(["Ir às Minas (Praça + 3 Bocas)","ir_minas"])
+		ops.append(["Ir à Ala Oeste (Mineração & 8 Runas)","ir_sub_oeste"])
+		ops.append(["Ir à Ala Central (Abismo do Golem 3D)","ir_sub_abismo"])
+		ops.append(["Ir à Ala Leste (Cripta, Puzzles & Mímico)","ir_sub_cripta"])
 		ops.append(["Voltar à Cabana","voltar"])
 		ops.append(["Salvar progresso","salvar"])
 	ops.append(["Carregar progresso","carregar"])
@@ -913,7 +938,7 @@ func escolha_final(k):
 				posicionar(s.reserva[i],Vector3(-4.5-i*1.4,0,0.2))
 			reagrupar(Vector3(-1.3,0,0))
 			logar("Astolfo • vença um combate no terreiro.")
-		"ir","voltar","ir_acamp","ir_ponte","ir_forja","ir_alto","ir_comercio","ir_dom","ir_minas":
+		"ir","voltar","ir_acamp","ir_ponte","ir_forja","ir_alto","ir_comercio","ir_dom","ir_minas","ir_sub_oeste","ir_sub_abismo","ir_sub_cripta":
 			arena.sair()
 			var destinos={
 				"ir":Vector3(0,6,-136),
@@ -924,7 +949,10 @@ func escolha_final(k):
 				"ir_alto":Vector3(-30,38.1,-352),
 				"ir_comercio":Vector3(36,32.1,-366),
 				"ir_dom":Vector3(-25,32,-368),
-				"ir_minas":Vector3(82,24,-368),
+				"ir_minas":Vector3(88,24,-374),
+				"ir_sub_oeste":Vector3(79,24,-388),
+				"ir_sub_abismo":Vector3(90,24,-394),
+				"ir_sub_cripta":Vector3(101,24,-387),
 			}
 			reagrupar(destinos[k])
 		"confirmar","limpar": menu=k
@@ -997,6 +1025,7 @@ func carregar():
 		anim[id].play("Idle_A")
 	arena.sincronizar()
 	if golem: golem.sincronizar()
+	if subsolo: subsolo.sincronizar()
 	menu=""
 	encerrar()
 	logar("Progresso carregado.")

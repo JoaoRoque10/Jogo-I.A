@@ -42,8 +42,10 @@ Kenney • [Food Kit](https://kenney.nl/assets/food-kit) • [CC0 1.0](https://c
 
 A pasta `kenney_food/` contém modelos GLB culinários (`loaf-round`, `bread`, `cheese-cut`, `stew`, `bowl-broth`, `apple`, `barrel`, `bottle-oil`, `cup`, `mug`, `plate`, `candle`, `crate`) e `Textures/colormap.png`, usados na loja de Comida & Taverna da Cidade dos Anões.
 
-## Pacote Inferno / Dungeon (`inferno/`)
+## Pacote Inferno / Dungeon (`inferno/` e `kenney_subsolo/` e `subsolo/`)
 
-Os modelos GLB em `inferno/` (`Gear_001/002`, `ColumnBig_001`, `ColumnBigBroken_001`, `Brazier_002/004`, `ChestBig_001`, `Crag_001/003`, `Gem_001..005`, `GoldPileBig/Small_001` e respectivas texturas) foram extraídos de `Separate_assets_glb.zip` da pasta de assets do projeto para detalhar o Acampamento, a Grande Forja, a Botica & Lapidaria e as Minas.
+Os modelos GLB em `inferno/` (`Gear_001/002`, `ColumnBig_001`, `ColumnBigBroken_001/002`, `Brazier_002/004`, `ChestBig_001`, `Crag_001/003`, `Cliff_003/004/005`, `RockBig/Mid/Small`, `Stone`, `Pedestal_001`, `PedestalBig_001`, `StatueKnight_002`, `Gem_001..005`, `GoldPileBig/Small_001`, `Bone`, `Vase` e texturas) foram extraídos de `Separate_assets_glb.zip` para detalhar o Acampamento, a Grande Forja, a Botica, o Complexo Subterrâneo das Minas e o Golem de Pedra 3D.
+
+A pasta `kenney_subsolo/` contém peças CC0 1.0 do pacote Kenney (`altar-stone`, `crypt-door`, `fire-basket`, `gravestone-decorative`, `iron-fence`, `shovel-dirt`, `urn-round`, `wood-support`) e `kaykit/` foi expandida com peças modulares da *KayKit Dungeon Pack 1.0* (CC0 1.0: `wall`, `wall_broken`, `pillar`, `torchWall`, `chest_rare_mimic`, `artifact`, `sword_rare`, `axeDouble_rare`, `scaffold_*`). A pasta `subsolo/` contém `free_pack_rocks_stylized.glb` e a textura do Brasão Anão 3×3 (`brasao_anao_puzzle.jpg`).
 
 Inclua estes créditos na distribuição do jogo. As demais formas 3D do exterior são geradas no projeto.

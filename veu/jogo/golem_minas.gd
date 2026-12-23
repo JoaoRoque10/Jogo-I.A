@@ -1,58 +1,75 @@
 extends Node3D
-## Golem de Pedra das Minas (fiel a "inimigo de pedra conceito..jpg") + combate
-## em tempo real com botão esquerdo/Q e 3 Cristais Azuis coletáveis ao vencer.
+## Golem de Pedra 3D Escultural no Abismo das Minas (fiel a "inimigo de pedra conceito..jpg"):
+## - Montado com malhas reais de rochas facetadas (Inferno World) + olhos amarelo-esverdeados
+## - Combate em tempo real em 2 Fases (Fase 1: Golpe Sísmico; Fase 2 <50% PV: Fúria Cristalina + Onda Radial)
+## - Libera os 3 Cristais Primordiais e o Baú Épico ao vencer.
 
-const ORIGEM := Vector3(90.0, 24.0, -374.2)
-const ATIVO_NA_PRACA := false # Reservado para o interior das cavernas/dungeons das minas.
-const PV_MAX := 65
+const ORIGEM := Vector3(90.0, 24.0, -412.5)
+const ATIVO_NA_ARENA := true
+const PV_MAX := 80
 const CRISTAIS_POS := [
-	Vector3(82.0, 24.0, -377.2),
-	Vector3(90.0, 24.0, -378.2),
-	Vector3(98.0, 24.0, -377.2),
+	Vector3(87.2, 24.0, -418.2),
+	Vector3(90.0, 24.0, -418.5),
+	Vector3(92.8, 24.0, -418.2),
 ]
+
+const ROCK_BIG := preload("res://mundo/assets/inferno/RockMid_002.glb")
+const ROCK_SML := preload("res://mundo/assets/inferno/RockSmall_001.glb")
+const ROCK_SML2 := preload("res://mundo/assets/inferno/RockSmall_003.glb")
+const STONE_A := preload("res://mundo/assets/inferno/Stone_001.glb")
+const GEM_CRISTAL := preload("res://mundo/assets/inferno/Gem_003.glb")
 
 var g
 var corpo: Node3D
 var visual: Node3D
 var braco_e: Node3D
 var braco_d: Node3D
+var nucleo_furia: MeshInstance3D
 var aviso_chao: MeshInstance3D
+var aviso_anel: MeshInstance3D
 var cristais_nos: Array[Node3D] = []
 
 var vivo := true
 var pv := PV_MAX
+var fase := 1
 var ativo := false
 var _tempo := 0.0
-var _estado := "espera" # espera, perseguir, preparar, golpear, recarga
+var _estado := "espera" # espera, perseguir, preparar, golpear, preparar_onda, recarga
 var _timer := 0.0
 var _recarga_jogador := 0.0
 var _recarga_giro := 0.0
 var _combo := 0
 var _alvo_golpe := Vector3.ZERO
+var _golpes_desde_onda := 0
 
 
 func configurar(campo) -> void:
 	g = campo
-	_construir_golem()
-	_construir_aviso()
+	_construir_golem_3d()
+	_construir_avisos()
 	_construir_cristais()
 	sincronizar()
 
 
 func sincronizar() -> void:
-	vivo = ATIVO_NA_PRACA and not g.s.marcas.get("golem_derrotado", false)
+	vivo = ATIVO_NA_ARENA and not g.s.marcas.get("golem_derrotado", false)
 	pv = PV_MAX if vivo else 0
+	fase = 1
+	_golpes_desde_onda = 0
 	corpo.visible = vivo
 	corpo.position = ORIGEM
+	if nucleo_furia:
+		nucleo_furia.visible = false
 	aviso_chao.hide()
+	aviso_anel.hide()
 	ativo = false
 	_estado = "espera"
 	for i in cristais_nos.size():
 		var coletado: bool = g.s.marcas.get("cristal_mina_%d" % i, false)
-		cristais_nos[i].visible = ATIVO_NA_PRACA and (not vivo) and (not coletado)
+		cristais_nos[i].visible = ATIVO_NA_ARENA and (not vivo) and (not coletado)
 
 
-func _construir_golem() -> void:
+func _construir_golem_3d() -> void:
 	corpo = Node3D.new()
 	corpo.name = "GolemDePedra"
 	corpo.position = ORIGEM
@@ -62,47 +79,64 @@ func _construir_golem() -> void:
 	corpo.add_child(visual)
 
 	var mat_rocha := StandardMaterial3D.new()
-	mat_rocha.albedo_color = Color("55575d")
-	mat_rocha.roughness = 0.96
+	mat_rocha.albedo_color = Color("5a5d66")
+	mat_rocha.roughness = 0.94
 	var mat_esc := StandardMaterial3D.new()
-	mat_esc.albedo_color = Color("3c3e45")
-	mat_esc.roughness = 0.98
+	mat_esc.albedo_color = Color("3b3e46")
+	mat_esc.roughness = 0.96
 	var mat_olho := StandardMaterial3D.new()
 	mat_olho.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat_olho.albedo_color = Color("dbff4a")
+	mat_olho.albedo_color = Color("d8ff42")
 
-	# Pernas maciças de pedra.
-	for sx in [-0.56, 0.56]:
-		_peca(visual, Vector3(sx, 0.55, 0), Vector3(0.62, 1.12, 0.66), mat_rocha, Vector3(0, 0.1 * sx, 0.06 * sx))
-		_peca(visual, Vector3(sx * 1.05, 0.18, 0.12), Vector3(0.70, 0.36, 0.80), mat_esc)
-	# Cintura e tronco de pedregulhos sobrepostos.
-	_peca(visual, Vector3(0, 1.24, 0), Vector3(1.15, 0.48, 0.72), mat_esc)
-	_peca(visual, Vector3(0, 1.88, 0.05), Vector3(1.78, 1.05, 1.04), mat_rocha, Vector3(0.06, 0, 0))
-	_peca(visual, Vector3(0, 2.15, -0.25), Vector3(1.42, 0.78, 0.72), mat_esc, Vector3(-0.14, 0, 0))
-	# Ombros enormes de rocha angular.
-	for sx in [-1.08, 1.08]:
-		_peca(visual, Vector3(sx, 2.38, 0.04), Vector3(0.86, 0.76, 0.88), mat_rocha, Vector3(0.18, 0.3 * sx, -0.22 * sx))
-		_peca(visual, Vector3(sx * 0.92, 2.66, -0.18), Vector3(0.54, 0.48, 0.54), mat_esc, Vector3(-0.2, 0.4, 0.25 * sx))
-	# Cabeça encaixada nos ombros com dois olhos amarelo-esverdeados brilhantes!
-	_peca(visual, Vector3(0, 2.48, 0.22), Vector3(0.68, 0.66, 0.68), mat_rocha, Vector3(0.16, 0.0, 0.0))
+	# Pernas maciças de blocos rochosos facetados (calibrados em metros reais!).
+	for sx in [-0.55, 0.55]:
+		_rocha(visual, ROCK_SML, Vector3(sx, 0.52, 0.0), Vector3(0.20, 0.24, 0.20), mat_rocha, Vector3(0.0, sx * 0.4, 0.0))
+		_rocha(visual, STONE_A, Vector3(sx * 1.05, 0.14, 0.10), Vector3(0.18, 0.35, 0.18), mat_esc)
+
+	# Tronco e ombros colossais com malhas 3D reais de rocha!
+	_rocha(visual, ROCK_BIG, Vector3(0.0, 1.65, 0.02), Vector3(0.17, 0.13, 0.14), mat_rocha, Vector3(0.12, 0.2, 0.0))
+	_rocha(visual, ROCK_SML2, Vector3(0.0, 1.15, 0.0), Vector3(0.28, 0.36, 0.24), mat_esc)
+	for sx in [-1.05, 1.05]:
+		_rocha(visual, ROCK_SML, Vector3(sx, 2.24, 0.04), Vector3(0.24, 0.20, 0.24), mat_rocha, Vector3(0.2, sx * 0.5, -sx * 0.25))
+		_rocha(visual, ROCK_SML2, Vector3(sx * 0.88, 2.58, -0.14), Vector3(0.18, 0.32, 0.18), mat_esc, Vector3(-0.2, 0.4, sx * 0.3))
+
+	# Cabeça de pedra encaixada entre os ombros + olhos amarelo-esverdeados brilhantes!
+	_rocha(visual, ROCK_SML2, Vector3(0.0, 2.38, 0.22), Vector3(0.20, 0.38, 0.20), mat_rocha, Vector3(0.18, 0.0, 0.0))
 	for ex in [-0.15, 0.15]:
-		_peca(visual, Vector3(ex, 2.48, 0.57), Vector3(0.12, 0.07, 0.06), mat_olho, Vector3(0, 0, -0.18 * signf(ex)))
+		_peca_box(visual, Vector3(ex, 2.40, 0.56), Vector3(0.13, 0.08, 0.07), mat_olho, Vector3(0, 0, -0.2 * signf(ex)))
 
-	# Braços articulados para animar o golpe pesado no chão.
+	# Núcleo incandescente de Fúria Cristalina (acende na Fase 2!).
+	var mat_furia := StandardMaterial3D.new()
+	mat_furia.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat_furia.albedo_color = Color("4ee2ff")
+	nucleo_furia = _peca_box(visual, Vector3(0.0, 1.78, 0.54), Vector3(0.48, 0.48, 0.20), mat_furia, Vector3(0, 0, PI * 0.25))
+	nucleo_furia.visible = false
+
+	# Braços articulados colossais para animar o impacto sísmico.
 	braco_e = Node3D.new()
-	braco_e.position = Vector3(-1.26, 2.15, 0.05)
+	braco_e.position = Vector3(-1.25, 2.08, 0.05)
 	visual.add_child(braco_e)
-	_peca(braco_e, Vector3(-0.08, -0.58, 0.08), Vector3(0.58, 1.05, 0.62), mat_rocha, Vector3(-0.12, 0.1, 0.08))
-	_peca(braco_e, Vector3(-0.12, -1.24, 0.18), Vector3(0.74, 0.76, 0.76), mat_esc, Vector3(0.1, -0.2, 0.05))
+	_rocha(braco_e, ROCK_SML, Vector3(-0.06, -0.58, 0.06), Vector3(0.18, 0.22, 0.18), mat_rocha, Vector3(-0.1, 0.2, 0.1))
+	_rocha(braco_e, ROCK_SML2, Vector3(-0.10, -1.20, 0.16), Vector3(0.24, 0.42, 0.24), mat_esc, Vector3(0.1, -0.3, 0.05))
 
 	braco_d = Node3D.new()
-	braco_d.position = Vector3(1.26, 2.15, 0.05)
+	braco_d.position = Vector3(1.25, 2.08, 0.05)
 	visual.add_child(braco_d)
-	_peca(braco_d, Vector3(0.08, -0.58, 0.08), Vector3(0.58, 1.05, 0.62), mat_rocha, Vector3(-0.12, -0.1, -0.08))
-	_peca(braco_d, Vector3(0.12, -1.24, 0.18), Vector3(0.74, 0.76, 0.76), mat_esc, Vector3(0.1, 0.2, -0.05))
+	_rocha(braco_d, ROCK_SML, Vector3(0.06, -0.58, 0.06), Vector3(0.18, 0.22, 0.18), mat_rocha, Vector3(-0.1, -0.2, -0.1))
+	_rocha(braco_d, ROCK_SML2, Vector3(0.10, -1.20, 0.16), Vector3(0.24, 0.42, 0.24), mat_esc, Vector3(0.1, 0.3, -0.05))
 
 
-func _peca(pai: Node3D, pos: Vector3, tam: Vector3, mat: Material, rot := Vector3.ZERO) -> void:
+func _rocha(pai: Node3D, cena: PackedScene, pos: Vector3, esc: Vector3, mat: Material, rot := Vector3.ZERO) -> void:
+	var n: Node3D = cena.instantiate()
+	n.position = pos
+	n.scale = esc
+	n.rotation = rot
+	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		m.material_override = mat
+	pai.add_child(n)
+
+
+func _peca_box(pai: Node3D, pos: Vector3, tam: Vector3, mat: Material, rot := Vector3.ZERO) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = tam
@@ -111,40 +145,48 @@ func _peca(pai: Node3D, pos: Vector3, tam: Vector3, mat: Material, rot := Vector
 	m.position = pos
 	m.rotation = rot
 	pai.add_child(m)
+	return m
 
 
-func _construir_aviso() -> void:
-	aviso_chao = MeshInstance3D.new()
+func _construir_avisos() -> void:
+	aviso_chao = _anel(2.65, 2.98, Color("ff5030"))
+	aviso_anel = _anel(4.6, 5.15, Color("4ee2ff"))
+
+
+func _anel(r_in: float, r_out: float, cor: Color) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
 	var torus := TorusMesh.new()
-	torus.inner_radius = 2.65
-	torus.outer_radius = 2.95
-	torus.rings = 32
+	torus.inner_radius = r_in
+	torus.outer_radius = r_out
+	torus.rings = 36
 	torus.ring_segments = 6
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color("ff5030")
+	mat.albedo_color = cor
 	torus.material = mat
-	aviso_chao.mesh = torus
-	aviso_chao.scale = Vector3(1.0, 0.25, 1.0)
-	aviso_chao.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	aviso_chao.hide()
-	add_child(aviso_chao)
+	m.mesh = torus
+	m.scale = Vector3(1.0, 0.25, 1.0)
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.hide()
+	add_child(m)
+	return m
 
 
 func _construir_cristais() -> void:
 	var mat_c := StandardMaterial3D.new()
-	mat_c.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat_c.albedo_color = Color("46d8ff")
-	var mat_cl := StandardMaterial3D.new()
-	mat_cl.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat_cl.albedo_color = Color("b2f6ff")
+	mat_c.albedo_color = Color("4ee2ff")
+	mat_c.emission_enabled = true
+	mat_c.emission = Color("36c8ff")
+	mat_c.emission_energy_multiplier = 2.0
 	for i in CRISTAIS_POS.size():
 		var no := Node3D.new()
 		no.name = "CristalMina_%d" % i
 		no.position = CRISTAIS_POS[i]
-		_peca(no, Vector3(0, 0.55, 0), Vector3(0.42, 1.15, 0.42), mat_c, Vector3(0.12, 0.4, -0.1))
-		_peca(no, Vector3(0.24, 0.34, 0.16), Vector3(0.24, 0.68, 0.24), mat_cl, Vector3(-0.22, 0.8, 0.25))
-		_peca(no, Vector3(-0.22, 0.32, -0.14), Vector3(0.26, 0.62, 0.26), mat_c, Vector3(0.18, -0.5, -0.22))
+		var g_mesh: Node3D = GEM_CRISTAL.instantiate()
+		g_mesh.scale = Vector3.ONE * 3.2
+		for m: MeshInstance3D in g_mesh.find_children("*", "MeshInstance3D", true, false):
+			m.material_override = mat_c
+		no.add_child(g_mesh)
 		no.hide()
 		add_child(no)
 		cristais_nos.append(no)
@@ -156,70 +198,88 @@ func passo(dt: float) -> void:
 	_recarga_giro = maxf(0.0, _recarga_giro - dt)
 	var p_lider: Vector3 = g.pos(g.s.lider)
 
-	# Animação suave dos cristais brilhantes se o Golem já caiu.
 	if not vivo:
 		ativo = false
 		aviso_chao.hide()
+		aviso_anel.hide()
 		for no in cristais_nos:
 			if no.visible:
 				no.rotation.y += dt * 0.9
 		return
 
-	# Só processa o Golem quando o jogador está na área das Minas.
-	if p_lider.x < 74.0 or p_lider.y > 27.5:
+	# Só ativa quando o jogador entra na Arena Rúnica do Abismo (z <= -404.5, x em 80..100).
+	if p_lider.z > -403.5 or p_lider.x < 79.5 or p_lider.x > 100.5:
 		ativo = false
 		aviso_chao.hide()
+		aviso_anel.hide()
 		_estado = "espera"
 		corpo.position = corpo.position.lerp(ORIGEM, minf(1.0, dt * 2.0))
 		return
 
-	if p_lider.x > 80.5:
+	if p_lider.z <= -405.5:
 		if not ativo:
 			ativo = true
-			g.logar("◆ Golem de Pedra despertou nas Minas! Clique esquerdo para atacar · Q para girar!")
+			g.logar("◆ GOLEM DE PEDRA DESPERTOU NO ABISMO! Clique esquerdo para atacar · Q para girar!")
 	if not ativo or g.menu != "":
 		return
 
-	# Movimento e ataque telegrafado do Golem.
 	var delta := (p_lider - corpo.position).slide(Vector3.UP)
 	var dist := delta.length()
-	visual.position.y = 0.05 * sin(_tempo * 3.2)
+	visual.position.y = 0.06 * sin(_tempo * (4.4 if fase == 2 else 3.0))
 
 	match _estado:
 		"espera", "perseguir":
 			aviso_chao.hide()
-			braco_e.rotation.x = lerpf(braco_e.rotation.x, 0.15 * sin(_tempo * 5.0), minf(1.0, dt * 8.0))
-			braco_d.rotation.x = lerpf(braco_d.rotation.x, -0.15 * sin(_tempo * 5.0), minf(1.0, dt * 8.0))
+			aviso_anel.hide()
+			braco_e.rotation.x = lerpf(braco_e.rotation.x, 0.18 * sin(_tempo * 5.0), minf(1.0, dt * 8.0))
+			braco_d.rotation.x = lerpf(braco_d.rotation.x, -0.18 * sin(_tempo * 5.0), minf(1.0, dt * 8.0))
 			if dist > 0.1:
 				visual.rotation.y = lerp_angle(visual.rotation.y, atan2(delta.x, delta.z), minf(1.0, dt * 5.5))
-			if dist <= 3.1:
+			if fase == 2 and _golpes_desde_onda >= 2 and dist <= 6.2:
+				_estado = "preparar_onda"
+				_timer = 1.05
+				aviso_anel.position = Vector3(corpo.position.x, 24.14, corpo.position.z)
+				aviso_anel.show()
+				g.logar("◆ Golem carrega ONDA SÍSMICA! Afaste-se do anel azul!")
+			elif dist <= 3.3:
 				_estado = "preparar"
-				_timer = 0.85
-				_alvo_golpe = corpo.position + delta.normalized() * minf(dist, 2.2)
+				_timer = 0.72 if fase == 2 else 0.88
+				_alvo_golpe = corpo.position + delta.normalized() * minf(dist, 2.3)
 				aviso_chao.position = Vector3(_alvo_golpe.x, 24.12, _alvo_golpe.z)
 				aviso_chao.show()
 			else:
-				var passo_v := delta.normalized() * 2.55 * dt
-				var prox := corpo.position + passo_v
-				prox.x = clampf(prox.x, 81.0, 99.0)
-				prox.z = clampf(prox.z, -377.0, -361.5)
+				var vel := 3.05 if fase == 2 else 2.55
+				var prox := corpo.position + delta.normalized() * vel * dt
+				prox.x = clampf(prox.x, 82.2, 97.8)
+				prox.z = clampf(prox.z, -418.2, -406.2)
 				corpo.position = prox
 		"preparar":
 			_timer -= dt
-			braco_e.rotation.x = lerpf(braco_e.rotation.x, -2.4, minf(1.0, dt * 8.0))
-			braco_d.rotation.x = lerpf(braco_d.rotation.x, -2.4, minf(1.0, dt * 8.0))
+			braco_e.rotation.x = lerpf(braco_e.rotation.x, -2.4, minf(1.0, dt * 8.5))
+			braco_d.rotation.x = lerpf(braco_d.rotation.x, -2.4, minf(1.0, dt * 8.5))
 			if _timer <= 0.0:
 				_estado = "golpear"
-				_timer = 0.35
-				_executar_impacto()
+				_timer = 0.32
+				_golpes_desde_onda += 1
+				_executar_impacto(false)
+		"preparar_onda":
+			_timer -= dt
+			braco_e.rotation.x = lerpf(braco_e.rotation.x, -2.8, minf(1.0, dt * 7.0))
+			braco_d.rotation.x = lerpf(braco_d.rotation.x, -2.8, minf(1.0, dt * 7.0))
+			if _timer <= 0.0:
+				_estado = "golpear"
+				_timer = 0.42
+				_golpes_desde_onda = 0
+				_executar_impacto(true)
 		"golpear":
 			_timer -= dt
-			braco_e.rotation.x = lerpf(braco_e.rotation.x, 0.55, minf(1.0, dt * 16.0))
-			braco_d.rotation.x = lerpf(braco_d.rotation.x, 0.55, minf(1.0, dt * 16.0))
+			braco_e.rotation.x = lerpf(braco_e.rotation.x, 0.6, minf(1.0, dt * 16.0))
+			braco_d.rotation.x = lerpf(braco_d.rotation.x, 0.6, minf(1.0, dt * 16.0))
 			if _timer <= 0.0:
 				aviso_chao.hide()
+				aviso_anel.hide()
 				_estado = "recarga"
-				_timer = 1.05
+				_timer = 0.85 if fase == 2 else 1.05
 		"recarga":
 			_timer -= dt
 			braco_e.rotation.x = lerpf(braco_e.rotation.x, 0.0, minf(1.0, dt * 6.0))
@@ -228,22 +288,26 @@ func passo(dt: float) -> void:
 				_estado = "perseguir"
 
 
-func _executar_impacto() -> void:
+func _executar_impacto(onda: bool) -> void:
 	var p_lider: Vector3 = g.pos(g.s.lider)
-	_flash(_alvo_golpe + Vector3.UP * 0.6, Color("ff5c28"), 5.0)
-	if p_lider.slide(Vector3.UP).distance_to(_alvo_golpe.slide(Vector3.UP)) <= 3.05:
+	var centro := corpo.position if onda else _alvo_golpe
+	var raio := 5.2 if onda else 3.05
+	_flash(centro + Vector3.UP * 0.7, Color("4ee2ff") if onda else Color("ff5c28"), 6.0)
+	if p_lider.slide(Vector3.UP).distance_to(centro.slide(Vector3.UP)) <= raio:
 		var def_bonus: int = g.equips_atual().def_extra + g.s.fichas[g.s.lider].bonus
-		var dano := maxi(3, 8 - def_bonus)
+		var bruto := 10 if onda else 8
+		var dano := maxi(3, bruto - def_bonus)
 		var pf = g.s.fichas[g.s.lider]
 		pf.pv = maxi(0, pf.pv - dano)
-		g.logar("Golem de Pedra atingiu %s • -%d PV (%d restantes)" % [g.nome(g.s.lider), dano, pf.pv])
+		g.logar("Golem de Pedra (%s) atingiu %s • -%d PV (%d restantes)" % ["Onda Sísmica" if onda else "Golpe", g.nome(g.s.lider), dano, pf.pv])
 		if pf.pv <= 0:
-			pf.pv = ceili(g.fichas[g.s.lider].pv * 0.5)
-			g.posicionar(g.s.lider, Vector3(76.0, 24.1, -368.0))
+			pf.pv = ceili(g.pv_max(g.s.lider) * 0.5)
+			g.posicionar(g.s.lider, Vector3(90.0, 24.1, -399.0))
 			ativo = false
 			aviso_chao.hide()
+			aviso_anel.hide()
 			_estado = "espera"
-			g.logar("Recuou para a entrada das Minas! Use uma poção ou descanse antes de tentar de novo.")
+			g.logar("Recuou para a Ponte do Abismo! Recupere PV antes de encarar o Golem de novo.")
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -266,20 +330,26 @@ func _atacar_golem(giro: bool) -> void:
 	var dist := delta.length()
 	if delta.length_squared() > 0.01:
 		g.modelos[id].rotation.y = atan2(delta.x, delta.z)
-	_recarga_jogador = 0.55 if giro else 0.42
+	_recarga_jogador = 0.52 if giro else 0.40
 	if giro:
-		_recarga_giro = 2.2
+		_recarga_giro = 2.1
 	else:
 		_combo = (_combo % 3) + 1
-	var alcance: float = g.fichas[id].alcance + (1.8 if giro else 1.45)
+	var alcance: float = g.fichas[id].alcance + (1.9 if giro else 1.55)
 	if dist > alcance:
 		g.logar("Aproxime-se mais do Golem de Pedra para acertar!")
 		return
 	var arma_bonus: int = g.equips_atual().arma_bonus
-	var base := (11 if giro else (6 if _combo < 3 else 9)) + arma_bonus
+	var base := (12 if giro else (7 if _combo < 3 else 10)) + arma_bonus
 	pv = maxi(0, pv - base)
-	_flash(corpo.position + Vector3.UP * 1.6, Color("56d8ff") if giro else Color("ffae42"), 5.5)
+	_flash(corpo.position + Vector3.UP * 1.7, Color("56d8ff") if giro else Color("ffae42"), 5.5)
 	g.logar("%s → Golem de Pedra (%s) • %d dano (%d/%d PV)" % [g.nome(id), "Giro" if giro else "Combo %d" % _combo, base, pv, PV_MAX])
+	if fase == 1 and pv > 0 and pv <= PV_MAX / 2:
+		fase = 2
+		if nucleo_furia:
+			nucleo_furia.visible = true
+		_flash(corpo.position + Vector3.UP * 1.9, Color("4ee2ff"), 8.0)
+		g.logar("◆ FASE 2 · FÚRIA CRISTALINA! O núcleo do Golem brilha — cuidado com a Onda Sísmica!")
 	if pv <= 0:
 		_derrotar_golem()
 
@@ -289,13 +359,14 @@ func _derrotar_golem() -> void:
 	ativo = false
 	corpo.hide()
 	aviso_chao.hide()
+	aviso_anel.hide()
 	g.s.marcas["golem_derrotado"] = true
-	g.s.ouro += 15
-	g.ganhar_xp(40)
+	g.s.ouro += 20
+	g.ganhar_xp(50)
 	for i in cristais_nos.size():
 		if not g.s.marcas.get("cristal_mina_%d" % i, false):
 			cristais_nos[i].show()
-	g.logar("◆ GOLEM DE PEDRA DERROTADO! +15 moedas, +40 XP! Recolha os 3 Cristais Azuis nas bocas das minas!")
+	g.logar("◆ GOLEM DE PEDRA DERROTADO! +20 moedas, +50 XP! Recolha os 3 Cristais Primordiais e o Baú Épico!")
 
 
 func _flash(pos: Vector3, cor: Color, energia: float) -> void:
@@ -304,7 +375,7 @@ func _flash(pos: Vector3, cor: Color, energia: float) -> void:
 	luz.position = pos
 	luz.light_color = cor
 	luz.light_energy = energia
-	luz.omni_range = 4.2
+	luz.omni_range = 4.6
 	luz.shadow_enabled = false
 	var tw := create_tween()
 	tw.tween_property(luz, "light_energy", 0.0, 0.28)
@@ -326,10 +397,10 @@ func coletar_cristal(idx: int) -> bool:
 		return false
 	cristais_nos[idx].hide()
 	g.s.marcas["cristal_mina_%d" % idx] = true
-	g.s.itens.cristal = g.s.itens.get("cristal", 0) + 1
-	var tot: int = g.s.itens.cristal
-	g.logar("Cristal Azul das Minas coletado! (%d/3)" % tot)
+	g.s.itens["cristal"] = g.s.itens.get("cristal", 0) + 1
+	var tot: int = g.s.itens.get("cristal", 0)
+	g.logar("Cristal Primordial coletado! (%d/3)" % tot)
 	if tot >= 3 and g.s.get("missao_cidade", "inicio") != "concluida":
 		g.s.missao_cidade = "minas"
-		g.logar("Você já tem os 3 Cristais Azuis! Volte à Grande Forja Central e entregue ao Mestre Borin.")
+		g.logar("Você já tem 3+ Cristais Azuis! Volte à Grande Forja Central e entregue ao Mestre Borin.")
 	return true
