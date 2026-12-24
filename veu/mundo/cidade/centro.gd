@@ -51,15 +51,39 @@ func detalhar() -> void:
 			bloco(p,Vector3(raio*2,0.035 if faixa[2] == FERRO else 0.05,faixa[1]),faixa[2],false,Vector3(0,ang,0))
 		bloco(Vector3(0,0.14,5.55).rotated(Vector3.UP,i*PI/2),Vector3(1.6,0.05,2.1),BORDA,false,Vector3(0,i*PI/2,0))
 
+	# Travessas estreitas e aros de ferro sobre o canal. A base fica livre.
+	for i in 4:
+		var ang := i * PI/2
+		for j in [-1, 1]:
+			for d in [4.93,5.6,6.27]:
+				bloco(Vector3(j*0.56,0.173,d).rotated(Vector3.UP,ang),Vector3(0.09,0.024,0.11),FERRO,false,Vector3(0,ang,0))
+		for j in 3:
+			bloco(Vector3(0,0.087,9.8+j*0.56).rotated(Vector3.UP,ang),Vector3(1.06,0.055,0.12),FERRO,false,Vector3(0,ang,0))
+
 	# Grande Cadinho / Fornalha Central com 4 bocas acesas.
 	bloco(Vector3(0, 0.55, 0), Vector3(4.6, 1.1, 4.6), PEDRA, true)
 	bloco(Vector3(0, 1.16, 0), Vector3(5.0, 0.16, 5.0), OURO)
 	bloco(Vector3(0, 2.25, 0), Vector3(3.6, 2.1, 3.6), FERRO, true)
 	bloco(Vector3(0, 3.36, 0), Vector3(4.2, 0.24, 4.2), BORDA)
 	bloco(Vector3(0, 3.52, 0), Vector3(4.35, 0.12, 4.35), OURO)
+	# Tampa de pedra lavrada, encaixada na moldura de bronze.
+	bloco(Vector3(0,3.62,0),Vector3(4.18,0.12,4.18),BORDA)
+	bloco(Vector3(0,3.69,0),Vector3(2.7,0.036,2.7),FERRO,false,Vector3(0,PI/4,0))
+	bloco(Vector3(0,3.71,0),Vector3(2.51,0.036,2.51),PEDRA,false,Vector3(0,PI/4,0))
 	for i in 4:
 		var ang := i * PI * 0.5
 		var dir := Vector3(sin(ang), 0, cos(ang))
+		var rot := Vector3(0,ang,0)
+		for faixa in [0.24,0.94]:
+			bloco(dir*2.31+Vector3.UP*faixa,Vector3(4.62,0.10,0.13),FERRO,false,rot)
+		for j in 7:
+			var rebite := Vector3((j-3)*0.56,3.34,2.11).rotated(Vector3.UP,ang)
+			bloco(rebite,Vector3(0.135,0.135,0.08),OURO,false,Vector3(0,ang,PI*0.25))
+		for lado in [-1,1]:
+			var coluna := Vector3(1.61*lado,2.2,1.85).rotated(Vector3.UP,ang)
+			bloco(coluna,Vector3(0.35,1.94,0.32),BORDA,false,rot)
+			for altura in [-0.81,0.81]:
+				bloco(coluna+Vector3.UP*altura,Vector3(0.42,0.2,0.42),OURO,false,rot)
 		# Boca de fogo em cada face do cadinho central.
 		bloco(dir * 1.84 + Vector3.UP * 2.05, Vector3(1.9, 1.65, 0.18), FUNDO, false, Vector3(0, ang, 0))
 		bloco(dir * 1.92 + Vector3.UP * 1.85, Vector3(1.55, 1.25, 0.14), "ff5c1b", false, Vector3(0, ang, 0))
@@ -71,7 +95,8 @@ func detalhar() -> void:
 			var gx := (g - 1.5) * 0.44
 			bloco(dir * 2.08 + dir.cross(Vector3.UP) * gx + Vector3.UP * 2.05, Vector3(0.08, 1.68, 0.08), FERRO, false, Vector3(0, ang, 0))
 		# Losango dourado acima de cada boca.
-		losango(dir * 2.15 + Vector3.UP * 3.1, 0.65, OURO)
+		bloco(dir * 2.15 + Vector3.UP * 3.03, Vector3(0.61,0.61,0.13), OURO,false,Vector3(0,ang,PI/4))
+		bloco(dir * 2.24 + Vector3.UP * 3.03, Vector3(0.39,0.39,0.08), FERRO,false,Vector3(0,ang,PI/4))
 	luz(Vector3(0, 5.4, 0), 16.0, 8.0)
 
 	# Coifa alta para liberar a vista até o castelo.
@@ -126,14 +151,18 @@ func detalhar() -> void:
 	adereco(preload("res://mundo/assets/kaykit/crateDark.glb"), Vector3(16.4, 0.0, 9.6), 1.02, -0.3, false, true)
 	adereco(preload("res://mundo/assets/kaykit/lootSackB.glb"), Vector3(15.2, 0.0, 10.3), 1.12, 0.5)
 	# Engrenagens gigantes anãs, colunas monumentais e braseiros 3D na Grande Forja!
-	adereco(preload("res://mundo/assets/inferno/Gear_001.glb"), Vector3(14.0, 5.2, -17.6), 1.45, 0.0, true)
-	adereco(preload("res://mundo/assets/inferno/Gear_002.glb"), Vector3(17.8, 3.8, -17.6), 1.15, 0.4, true)
+	adereco(preload("res://mundo/assets/inferno/Gear_001.glb"), Vector3(13.0, 6.20, -17.94), 0.25, 0.0)
+	adereco(preload("res://mundo/assets/inferno/Gear_002.glb"), Vector3(15.16, 6.28, -17.97), 0.22, 0.0)
 	adereco(preload("res://mundo/assets/inferno/Brazier_002.glb"), Vector3(-6.2, 0.0, 18.4), 0.78, 0.0, false, true)
 	adereco(preload("res://mundo/assets/inferno/Brazier_002.glb"), Vector3(6.2, 0.0, 18.4), 0.78, 0.0, false, true)
 	adereco(preload("res://mundo/assets/inferno/ColumnBig_001.glb"), Vector3(-18.2, 0.0, -17.2), 0.85, 0.0, false, true)
 	adereco(preload("res://mundo/assets/inferno/ColumnBig_001.glb"), Vector3(18.2, 0.0, -17.2), 0.85, 0.0, false, true)
-	for pos_t in [Vector3(-5.8, 0, 17.6), Vector3(5.8, 0, 17.6), Vector3(-5.8, 0, -17.6), Vector3(5.8, 0, -17.6)]:
-		adereco(preload("res://mundo/assets/kaykit/torch.glb"), pos_t, 1.18, 0.0)
+	# Os eixos entram na parede, acima da boca da fornalha.
+	for eixo in [Vector2(13.0, 7.47), Vector2(15.16, 7.08)]:
+		bloco(Vector3(eixo.x,eixo.y,-18),Vector3(0.38,0.38,1.45),FERRO)
+		losango(Vector3(eixo.x,eixo.y,-17.24),0.30,OURO)
+	for lado in [-1,1]:
+		chama(Vector3(6.2*lado,2.43,18.4),3.3)
 	adereco(preload("res://mundo/assets/kaykit/banner.glb"), Vector3(-18.8, 0.0, 6.2), 1.25, PI * 0.5)
 	adereco(preload("res://mundo/assets/kaykit/banner.glb"), Vector3(18.8, 0.0, 6.2), 1.25, -PI * 0.5)
 	# Bacia de têmpera azul-ciano perto do pórtico oeste/biblioteca + gemas 3D.
@@ -142,6 +171,14 @@ func detalhar() -> void:
 	bloco(bacia + Vector3(0, 0.88, 0), Vector3(2.1, 0.14, 2.1), CIANO, false, Vector3(0, PI / 4, 0))
 	bloco(bacia + Vector3(0, 0.96, 0), Vector3(1.1, 0.12, 1.1), CIANO_LUZ, false, Vector3(0, PI / 4, 0))
 	adereco(preload("res://mundo/assets/inferno/Gem_002.glb"), bacia + Vector3(0.0, 0.92, 0.0), 0.55, 0.4)
+	# Aro de bronze, base escalonada e remates de canto no tanque de têmpera.
+	for i in 4:
+		var ang := PI/4 + i*PI/2
+		var rot := Vector3(0,ang,0)
+		bloco(bacia + Vector3(0,0.24,1.38).rotated(Vector3.UP,ang), Vector3(2.84,0.24,0.12), FERRO,false,rot)
+		bloco(bacia + Vector3(0,0.94,1.23).rotated(Vector3.UP,ang), Vector3(2.78,0.18,0.34), FERRO,false,rot)
+		bloco(bacia + Vector3(0,1.04,1.12).rotated(Vector3.UP,ang), Vector3(2.25,0.06,0.085), OURO,false,rot)
+		bloco(bacia + Vector3(1.22,1.06,1.22).rotated(Vector3.UP,ang),Vector3(0.30,0.10,0.30), OURO)
 	luz_cor(bacia + Vector3.UP * 1.9, Color("44d2ff"), 6.8, 2.3)
 	for i in 4:
 		bloco(Vector3(10.6 + i * 0.56, 1.12, 10.2), Vector3(0.42, 0.24, 0.92), OURO if i % 2 == 0 else FERRO)
@@ -217,6 +254,8 @@ func _fornalha_parede(x: float, z: float) -> void:
 		bloco(p + Vector3((i - 3) * 0.62, 1.9, 1.5), Vector3(0.10, 3.8, 0.12), FERRO)
 	bloco(p + Vector3(0, 0.32, 1.45), Vector3(6.2, 0.64, 1.4), FERRO, true)
 	bloco(p + Vector3(0, 0.66, 1.6), Vector3(4.2, 0.08, 0.78), FOGO)
+	for i in 5:
+		chama(p + Vector3((i-2)*0.72,1.35,1.34),4.5)
 	luz(p + Vector3(0, 2.8, 2.8), 9.5, 4.6)
 
 

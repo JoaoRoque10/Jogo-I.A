@@ -10,6 +10,8 @@ uniform sampler2D tex_tijolo : source_color, filter_linear_mipmap, repeat_enable
 uniform sampler2D norm_tijolo : hint_normal, filter_linear_mipmap, repeat_enable;
 varying vec3 v_pos;
 varying vec3 v_norm;
+varying vec3 local_m;
+varying vec3 limite_m;
 
 vec3 triplanar_col(sampler2D t, vec3 p, vec3 w, float escala) {
 	vec3 cx = texture(t, p.zy * escala).rgb;
@@ -19,6 +21,10 @@ vec3 triplanar_col(sampler2D t, vec3 p, vec3 w, float escala) {
 }
 
 void vertex() {
+	// Distância às arestas da face em metros, independente da largura do bloco.
+	vec3 tamanho = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
+	local_m = VERTEX * tamanho;
+	limite_m = tamanho * 0.5 + abs(NORMAL) * 64.0;
 	v_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_norm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
@@ -51,11 +57,19 @@ void fragment() {
 
 	// Variação macro sutil para evitar repetição em paredões longos.
 	float macro = 0.94 + 0.08 * sin(v_pos.x * 0.27 + v_pos.z * 0.31) * cos(v_pos.y * 0.41);
-	ALBEDO = base_lin * detalhe * macro;
+	vec3 margem = limite_m - abs(local_m);
+	float d = min(margem.x, min(margem.y, margem.z));
+	float pixel = max(fwidth(d), 0.001);
+	float chanfro = 1.0 - smoothstep(0.012, 0.032 + pixel, d);
+	float junta = 1.0 - smoothstep(0.001, 0.011 + pixel, d);
+	float borda = (0.22 * chanfro - 0.52 * junta) * (1.0 - smoothstep(0.02, 0.10, pixel));
+	// O bronze recebe um tom de cobre escurecido nas superfícies planas.
+	vec3 liga = mix(vec3(1.0), vec3(0.93, 0.79, 0.75), eh_ouro);
+	ALBEDO = base_lin * liga * detalhe * macro * (1.0 + borda);
 
 	vec3 n_map = tijolo ? triplanar_col(norm_tijolo, v_pos, w, 0.36) : triplanar_col(norm_pedra, v_pos, w, 0.24);
 	NORMAL_MAP = mix(n_map, vec3(0.5, 0.5, 1.0), clamp(eh_madeira * 0.45 + eh_ouro * 0.55, 0.0, 0.7));
-	NORMAL_MAP_DEPTH = 0.78;
+	NORMAL_MAP_DEPTH = mix(0.64, 0.32, eh_ouro);
 	METALLIC = eh_ouro * 0.48;
 	ROUGHNESS = mix(0.88, 0.42, eh_ouro);
 }

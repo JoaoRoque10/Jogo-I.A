@@ -65,8 +65,38 @@ func volume() -> void:
 		for i in 4:
 			var x: float = lado * (14 + i * 4.6)
 			_parede(formas, Vector3(x,21,-337.5), Vector3(4.3,24+i*2,4.6))
+	# Dentes da abóbada por cima do frontão, cobrindo a emenda da verga.
+	for i in range(-3,4):
+		var h := 14.0 + (3 - absi(i)) * 1.75
+		_parede(formas, Vector3(i*5.2,53.0,-331.1), Vector3(6.4,h,4.8))
 	rng.state = estado_interno
 
+	# Costas do frontão e ombreiras que fecham a fresta sobre o portão.
+	bloco(Vector3(0,51,-333.8),Vector3(32,21,7.6),"41424b")
+	# Face interna vista da travessia superior.
+	cantaria(0,-337.66,15.2,10.4,40.55)
+	for h in [40.76, 45.32, 50.68]:
+		bloco(Vector3(0,h,-337.88),Vector3(15.45,0.49,0.54),FERRO)
+		bloco(Vector3(0,h+0.22,-338.13),Vector3(15.6,0.12,0.14),OURO)
+	for i in range(-2,3):
+		var x := i * 2.58
+		bloco(Vector3(x,43,-337.91),Vector3(1.38,2.52,0.35),FERRO)
+		bloco(Vector3(x,43,-338.12),Vector3(0.94,2.02,0.08),FOGO)
+		bloco(Vector3(x,43,-338.23),Vector3(0.13,2.1,0.15),FERRO)
+		bloco(Vector3(x,43.4,-338.23),Vector3(1.1,0.11,0.16),FERRO)
+		bloco(Vector3(x,41.74,-338.15),Vector3(1.65,0.26,0.65),BORDA)
+	for lado in [-1,1]:
+		cantaria(lado*10.5,-339.96,7.32,12.6,33.6)
+		bloco(Vector3(10.5*lado,34,-335.5),Vector3(7.4,30,8.8),"444550")
+		for h in [34.4,41.8,46.0]:
+			bloco(Vector3(10.5*lado,h,-340.0),Vector3(7.8,0.42,0.62),BORDA)
+			bloco(Vector3(10.5*lado,h-0.28,-340.1),Vector3(7.8,0.10,0.6),OURO)
+		losango(Vector3(lado*10.5,38.3,-340.12),2.6,OURO)
+		losango(Vector3(lado*10.5,38.3,-340.22),2.04,FERRO)
+		losango(Vector3(lado*10.5,38.3,-340.32),1.2,OURO)
+		losango(Vector3(lado*10.5,38.3,-340.42),0.76,BORDA)
+		braseiro(Vector3(10.5*lado,34.75,-340.78))
+		bloco(Vector3(10.5*lado,34.48,-340.5),Vector3(1.8,0.56,1.96),PEDRA)
 	# Grande abóbada rochosa ACIMA do Portão (com folga extra para a inclinação de formas.pedra: zero invasão no vão!).
 	for i in range(-4, 5):
 		var x_arc := i * 10.0

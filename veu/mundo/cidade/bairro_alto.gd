@@ -146,6 +146,10 @@ func _casa_ana(pos: Vector3, giro_y: float, w: float, h: float, cor_parede: Stri
 	# Estandarte colorido da família na fachada.
 	bloco(pos + rot * Vector3(0, h * 0.72, d * 0.5 + 0.16), Vector3(0.95, 1.55, 0.08), cor_estandarte, false, eu)
 	bloco(pos + rot * Vector3(0, h * 0.72, d * 0.5 + 0.22), Vector3(0.36, 0.36, 0.06), OURO, false, Vector3(0, giro_y, PI * 0.25))
+	# Um volume acompanha o beiral e outro a chaminé, sem vedar a rua.
+	limites_lente.append(AABB(pos + Vector3(-w/2 - 0.3,h,-d/2 - 0.3), Vector3(w+0.6,1.93,d+0.6)))
+	var topo := pos + rot * Vector3(w * 0.28, h + 2.2, -d * 0.18)
+	limites_lente.append(AABB(topo - Vector3(0.53,1.1,0.53),Vector3(1.06,2.32,1.06)))
 	# Telhado escalonado de ardósia anã + chaminé.
 	for k in 3:
 		var fw := w + 0.6 - k * 1.1

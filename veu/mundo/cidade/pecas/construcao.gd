@@ -22,6 +22,9 @@ const TEX_LAVA := preload("res://mundo/assets/texturas/Lava.png")
 
 static var _mat_opaco: ShaderMaterial
 static var _mat_brilho: ShaderMaterial
+static var _mat_chama: ShaderMaterial
+var _focos := {}
+var limites_lente: Array[AABB] = []
 
 var _lotes := {}
 var corte := INF
@@ -100,6 +103,41 @@ func _finalizar() -> void:
 			v.add_to_group("ocultar_frente")
 			v.set_meta("limiar",chave.x)
 	_lotes.clear()
+	_montar_chamas()
+
+
+func chama(p: Vector3, diametro := 2.8) -> void:
+	if not _focos.has(corte):
+		_focos[corte] = []
+	_focos[corte].append(Transform3D(Basis.from_scale(Vector3.ONE * diametro), p))
+
+
+func _montar_chamas() -> void:
+	if _focos.is_empty():
+		return
+	if not _mat_chama:
+		_mat_chama = ShaderMaterial.new()
+		_mat_chama.shader = preload("res://mundo/cidade/pecas/chamas.gdshader")
+		_mat_chama.set_shader_parameter("ruido", TEX_LAVA)
+	for limiar in _focos:
+		var lista: Array = _focos[limiar]
+		var lote := MultiMesh.new()
+		lote.transform_format = MultiMesh.TRANSFORM_3D
+		lote.mesh = QuadMesh.new()
+		lote.instance_count = lista.size()
+		for i in lista.size():
+			lote.set_instance_transform(i, lista[i])
+		var v := MultiMeshInstance3D.new()
+		v.multimesh = lote
+		v.material_override = _mat_chama
+		v.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		v.extra_cull_margin = 2.0
+		v.visibility_range_end = 50.0
+		add_child(v)
+		if is_finite(limiar):
+			v.add_to_group("ocultar_frente")
+			v.set_meta("limiar",limiar)
+	_focos.clear()
 
 
 func piso(x: float,z: float,w: float,d: float,y := 0.0,cor := PEDRA) -> void:
@@ -241,11 +279,14 @@ func torre(x: float,z: float,w: float,h: float) -> void:
 
 
 func braseiro(p: Vector3) -> void:
+	limites_lente.append(AABB(p + Vector3(-0.49,0,-0.49), Vector3(0.98,2.12,0.98)))
 	bloco(p+Vector3.UP*0.56,Vector3(0.54,1.12,0.54),FERRO)
 	bloco(p+Vector3.UP*1.07,Vector3(0.88,0.22,0.88),OURO)
-	for i in 3:
-		var t := (i-1)*0.2
-		bloco(p+Vector3(t,1.4,0),Vector3(0.23,0.67-absf(t),0.24),LUZ if i==1 else FOGO,false,Vector3(t,t,-t))
+	bloco(p+Vector3.UP*1.20,Vector3(0.64,0.11,0.64),FOGO)
+	for lado in [-1,1]:
+		bloco(p+Vector3(lado*0.37,1.21,0),Vector3(0.10,0.19,0.84),FERRO)
+		bloco(p+Vector3(0,1.21,lado*0.37),Vector3(0.64,0.19,0.10),FERRO)
+	chama(p+Vector3.UP*1.59)
 	bloco(p+Vector3.UP*0.17,Vector3(0.78,0.34,0.78),BORDA)
 	bloco(p+Vector3.UP*0.92,Vector3(0.76,0.16,0.76),FERRO)
 	luz(p+Vector3.UP*1.67,6.4,3.6)
