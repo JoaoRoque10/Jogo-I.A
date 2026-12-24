@@ -6,6 +6,8 @@ uniform sampler2D norm_pedra : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D tex_madeira : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D tex_metal : source_color, filter_linear_mipmap, repeat_enable;
 
+uniform sampler2D tex_tijolo : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D norm_tijolo : hint_normal, filter_linear_mipmap, repeat_enable;
 varying vec3 v_pos;
 varying vec3 v_norm;
 
@@ -32,7 +34,9 @@ void fragment() {
 	float eh_ouro = smoothstep(0.58, 0.68, base_srgb.r) * smoothstep(0.42, 0.50, base_srgb.g) * (1.0 - smoothstep(0.32, 0.42, base_srgb.b));
 	float eh_madeira = (1.0 - eh_ouro) * smoothstep(0.08, 0.16, base_srgb.r - base_srgb.b) * (1.0 - smoothstep(0.58, 0.72, base_srgb.r));
 
-	vec3 t_pedra = triplanar_col(tex_pedra, v_pos, w, 0.24);
+	// Canal alfa dos blocos opacos identifica as fiadas de parede.
+	bool tijolo = COLOR.a < 0.5;
+	vec3 t_pedra = tijolo ? triplanar_col(tex_tijolo, v_pos, w, 0.36) : triplanar_col(tex_pedra, v_pos, w, 0.24);
 	vec3 t_mad = triplanar_col(tex_madeira, v_pos, w, 0.34);
 	vec3 t_met = triplanar_col(tex_metal, v_pos, w, 0.45);
 
@@ -48,7 +52,7 @@ void fragment() {
 	float macro = 0.94 + 0.08 * sin(v_pos.x * 0.27 + v_pos.z * 0.31) * cos(v_pos.y * 0.41);
 	ALBEDO = base_lin * detalhe * macro;
 
-	vec3 n_map = triplanar_col(norm_pedra, v_pos, w, 0.24);
+	vec3 n_map = tijolo ? triplanar_col(norm_tijolo, v_pos, w, 0.36) : triplanar_col(norm_pedra, v_pos, w, 0.24);
 	NORMAL_MAP = mix(n_map, vec3(0.5, 0.5, 1.0), clamp(eh_madeira * 0.45 + eh_ouro * 0.55, 0.0, 0.7));
 	NORMAL_MAP_DEPTH = 0.78;
 	METALLIC = eh_ouro * 0.48;

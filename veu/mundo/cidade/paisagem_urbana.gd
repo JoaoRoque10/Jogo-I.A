@@ -3,7 +3,7 @@ extends "res://mundo/cidade/pecas/construcao.gd"
 ## Maciço e Caverna Abissal da Cidade dos Anões:
 ## - Do vale/cabana: montanha fechada com portão escavado aberto, cascatas,
 ##   poucas torres embutidas e a coroa do Castelo emergindo no pico.
-## - Por dentro: patamares verticais esculpidos na rocha com arcos, escadarias,
+## - Por dentro: patamares verticais esculpidos na rocha com arcos, contrafortes,
 ##   pontes no abismo, estalactites e contraste de luz âmbar + azul-ciano.
 
 const FORMAS := preload("res://mundo/pecas/formas.gd")
@@ -97,6 +97,13 @@ func volume() -> void:
 			bloco(nascente + Vector3(sinal * 3.06, 0.52, -2.93), Vector3(0.53, 1.48, 7.6), PEDRA)
 			_cascata(Vector3(lado * 19 + sinal * 1.08, 2.55, -326.16), 24.54)
 
+		# Talude no encontro das torres com o maciço, fora do vão de entrada.
+		var estado := rng.state
+		for i in 4:
+			var pe := Vector3(lado * (13.8 + i * 3.6), 23.0 - i, -327.4 + i * 0.65)
+			_parede(formas, pe, Vector3(4.6, 13.0 + i * 2, 4.8))
+			_parede(formas, pe + Vector3(lado * 1.6, -1, 3), Vector3(3.5, 8.5, 3.1))
+		rng.state = estado
 		# Poucas torres embutidas na montanha + trecho alto de muralha.
 		_torre_embutida(Vector3(lado * 24.0, 26.0, -330.0), 9.5, 24.0, false)
 		_torre_embutida(Vector3(lado * 34.0, 52.0, -408.0), 11.5, 28.0, true)
@@ -126,18 +133,16 @@ func _patamares_caverna() -> void:
 		for i in 5:
 			var z := -350.0 - i * 13.5
 			_terraço_rocha(Vector3(-54.0, nivel, z), PI * 0.5, 11.5, 7.6, i % 2 == 0)
-		# Escadaria esculpida ligando patamares na parede oeste.
-		if nivel < 45.0:
-			_escadaria_parede(Vector3(-50.5, nivel, -364.0 - (nivel - 16.0) * 0.3), PI * 0.5, 10.5)
+
 
 	# Paredão Norte / Fundo ao lado do Castelo e acima do Comércio (olhando para +Z).
 	for x_p in [-40.0, -28.0, 26.0, 38.0, 50.0, 64.0, 78.0]:
 		for nivel in [40.0, 50.0]:
 			_terraço_rocha(Vector3(x_p, nivel, -408.0 - (6.0 if absf(x_p) < 32.0 else 0.0)), 0.0, 10.8, 7.8, int(absf(x_p)) % 4 == 0)
-	# Patamares altos no fundo leste acima do Comércio (z = -386, y = 41).
+	# Patamares altos no fundo leste acima do Comércio (z = -399, y = 45).
 	for x_l in [28.0, 42.0, 56.0]:
 		_terraço_rocha(Vector3(x_l, 45.0, -399.0), 0.0, 12.0, 7.2, true)
-		_escadaria_parede(Vector3(x_l + 5.5, 38.0, -396.5), 0.0, 7.5)
+
 
 	# Paredão Leste além das Minas (x = +108, olhando para -X).
 	for nivel in [26.0, 38.0, 49.0]:
@@ -155,6 +160,14 @@ func _terraço_rocha(pos: Vector3, giro_y: float, w: float, h: float, com_foguei
 	bloco(pos + rot * Vector3(0, 0.55, 3.2), Vector3(w + 1.0, 0.95, 0.45), BORDA, false, eu)
 	bloco(pos + rot * Vector3(0, h * 0.5, -1.2), Vector3(w, h, 3.2), cor_pedra, false, eu)
 	bloco(pos + rot * Vector3(0, h + 0.25, -0.8), Vector3(w + 0.8, 0.55, 3.8), BORDA, false, eu)
+	# Espinha recuada até a base do maciço. As mísulas sustentam a borda
+	# sem prolongar a fachada sobre as janelas do nível inferior.
+	var altura_base := pos.y - 8.0
+	bloco(pos + rot * Vector3(0, -altura_base / 2, -2.25), Vector3(w, altura_base, 3.6), "434651", false, eu)
+	for lado in [-1, 1]:
+		var x: float = lado * w * 0.44
+		bloco(pos + rot * Vector3(x, -1.2, 1.3), Vector3(1.35, 0.66, 4.4), BORDA, false, eu)
+		bloco(pos + rot * Vector3(x, -2.75, 0.95), Vector3(1.08, 4.5, 1.1), PEDRA, false, Vector3(PI / 4, giro_y, 0))
 	# Três arcos escuros com brilho âmbar profundo no interior.
 	for k in [-1, 0, 1]:
 		var lx: float = k * (w * 0.30)
@@ -171,16 +184,6 @@ func _terraço_rocha(pos: Vector3, giro_y: float, w: float, h: float, com_foguei
 		bloco(pos + rot * Vector3(0, 0.42, 1.9), Vector3(1.15, 0.36, 1.15), FERRO, false, eu)
 		bloco(pos + rot * Vector3(0, 0.95, 1.9), Vector3(0.75, 0.95, 0.75), FOGO, false, eu)
 		bloco(pos + rot * Vector3(0, 1.05, 1.9), Vector3(0.42, 0.65, 0.42), LUZ, false, eu)
-
-
-func _escadaria_parede(base: Vector3, giro_y: float, altura: float) -> void:
-	var rot := Basis(Vector3.UP, giro_y)
-	var eu := Vector3(0, giro_y, 0)
-	var degraus := int(altura * 1.4)
-	for i in degraus:
-		var t := float(i) / float(maxi(1, degraus))
-		var p := base + rot * Vector3(t * altura * 1.15, t * altura, 0.0)
-		bloco(p, Vector3(1.1, 0.45, 2.2), "6c6258", false, eu)
 
 
 func _pontes_e_pocos_abismo() -> void:
