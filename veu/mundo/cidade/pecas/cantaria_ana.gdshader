@@ -28,7 +28,8 @@ void fragment() {
 	w /= max(0.0001, w.x + w.y + w.z);
 
 	vec3 base_srgb = COLOR.rgb;
-	vec3 base_lin = pow(max(base_srgb, vec3(0.0)), vec3(2.2));
+	// No renderizador Compatibility a iluminação já opera em sRGB.
+	vec3 base_lin = OUTPUT_IS_SRGB ? base_srgb : pow(base_srgb, vec3(2.2));
 
 	// Classifica automaticamente madeira quente, bronze/ouro e cantaria de pedra pela cor do bloco.
 	float eh_ouro = smoothstep(0.58, 0.68, base_srgb.r) * smoothstep(0.42, 0.50, base_srgb.g) * (1.0 - smoothstep(0.32, 0.42, base_srgb.b));
@@ -41,7 +42,7 @@ void fragment() {
 	vec3 t_met = triplanar_col(tex_metal, v_pos, w, 0.45);
 
 	// Normaliza o brilho médio da textura para preservar a paleta anã enquanto destaca rejuntes e grão.
-	float g_pedra = mix(0.62, 1.38, dot(t_pedra, vec3(0.333)));
+	float g_pedra = mix(0.80, 1.24, dot(t_pedra, vec3(0.333)));
 	float g_mad = mix(0.66, 1.32, dot(t_mad, vec3(0.333)));
 	float g_met = mix(0.74, 1.28, dot(t_met, vec3(0.333)));
 

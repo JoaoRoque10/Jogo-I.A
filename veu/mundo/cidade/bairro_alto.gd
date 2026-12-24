@@ -84,6 +84,13 @@ func detalhar() -> void:
 		braseiro(Vector3(bx, 6.0, 18.05))
 	corte = INF
 
+	# Pedra de remate e medalhões de bronze ao longo da travessia.
+	for lado in [-1,1]:
+		for i in 23:
+			var pos := Vector3((i-11)*2,7.2,20.65 + lado*2.6)
+			bloco(pos, Vector3(1.97,0.13,0.58), "74706a" if i%2 else BORDA)
+			losango(pos+Vector3(0,-0.6,-lado*0.25),0.47,OURO)
+			losango(pos+Vector3(0,-0.6,-lado*0.32),0.30,FERRO)
 	# --- 7 NOVAS CASAS ANÃS TEXTURIZADAS NO BAIRRO ALTO ---
 	# 1-2. Duas casas anãs no Terraço Alto Sul-Oeste olhando para o norte (para a Grande Forja).
 	_casa_ana(Vector3(-30.0, 6.0, 19.2), PI, 6.8, 4.6, "565c68", "924132")

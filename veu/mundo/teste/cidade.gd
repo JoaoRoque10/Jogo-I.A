@@ -188,10 +188,10 @@ func _atualizar_atmosfera(p: Vector3) -> void:
 		return
 	_caverna_ant = cav
 	var amb: Environment = $Exterior/Ambiente.environment
-	amb.fog_density = lerpf(0.00235, 0.0044, cav)
-	amb.fog_light_color = Color("6b7283").lerp(Color("1f2634"), cav)
-	amb.ambient_light_color = Color("b7c2ec").lerp(Color("5b6a82"), cav)
-	amb.ambient_light_energy = lerpf(0.38, 0.52, cav)
+	amb.fog_density = lerpf(0.00235, 0.0068, cav)
+	amb.fog_light_color = Color("6b7283").lerp(Color("504445"), cav)
+	amb.ambient_light_color = Color("b7c2ec").lerp(Color("b1a59e"), cav)
+	amb.ambient_light_energy = lerpf(0.38, 0.73, cav)
 	$Exterior/Poente.light_energy = lerpf(0.60, 0.18, cav)
 
 

@@ -28,7 +28,7 @@ func detalhar() -> void:
 		# Contrafortes e estandartes reais ladeando o portão do castelo.
 		bloco(Vector3(lado * 6.5, 5.5, 0.75), Vector3(1.25, 11.0, 1.35), BORDA)
 		bloco(Vector3(lado * 6.5, 11.1, 0.75), Vector3(1.42, 0.25, 1.48), OURO)
-		estandarte(Vector3(lado * 6.5, 7.6, 1.55))
+		estandarte(Vector3(lado * 6.5, 7.6, 1.55), "8a3927")
 		guardiao(Vector3(lado*5.0,0,3.61))
 		braseiro(Vector3(3.27*lado,0,1.81))
 		braseiro(Vector3(8.4*lado,0,4.2))
@@ -48,6 +48,13 @@ func detalhar() -> void:
 		bloco(Vector3(0,40.5+i*0.82,-13),Vector3(27-i*2,0.85,20-i),OURO if i == 0 else ARDOSIA)
 	for i in 7:
 		janela(Vector3((i-3)*3.0,25,-3.66))
+	# Friso nos dois parapeitos, preservando o vão do atalho oeste.
+	friso(10.74,0.57,6.06,9.8)
+	friso(-8.25,0.57,6.06,4.8)
+	for lado in [-1,1]:
+		luz_cor(Vector3(lado*8,10,7),Color("ffc28b"),15,2.8)
+		for i in 9:
+			losango(Vector3(lado*(0.48+i*0.83),14.35-i*0.497,2.32),0.32,FERRO)
 	# Porta real fechada. Os guardas futuros têm marcos livres diante da fachada.
 	for i in 14:
 		bloco(Vector3((i-6.5)*0.55,5,0.39),Vector3(0.53,10,0.22),"472e29" if i%2 else "5d3e32")

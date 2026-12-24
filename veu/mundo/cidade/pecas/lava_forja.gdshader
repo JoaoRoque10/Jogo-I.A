@@ -19,6 +19,13 @@ void fragment() {
 
 	vec3 cor_fogo = mix(base, base * (0.68 + lava * 0.95), 0.55) * pulso_fogo;
 	vec3 cor_ciano = base * pulso_ciano;
+	// Crosta e veios animados somente nas faces horizontais do metal fundido.
+	float topo = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
+	if (topo > 0.95 && v_pos.y > 32.0 && v_pos.y < 32.2 && eh_ciano < 0.5) {
+		float veios = texture(tex_lava, uv_flow * 2.3).r;
+		float quente = smoothstep(0.48, 1.0, veios * (0.63 + 0.45 * lava.r));
+		cor_fogo = mix(vec3(0.43, 0.07, 0.018), vec3(1.25, 0.75, 0.14), quente) * pulso_fogo;
+	}
 	vec3 final_col = mix(cor_fogo, cor_ciano, eh_ciano);
-	ALBEDO = pow(max(final_col, vec3(0.0)), vec3(2.2));
+	ALBEDO = OUTPUT_IS_SRGB ? final_col : pow(max(final_col, vec3(0.0)), vec3(2.2));
 }

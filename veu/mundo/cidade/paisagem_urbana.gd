@@ -59,6 +59,14 @@ func volume() -> void:
 		for i in 4:
 			_parede(formas, Vector3(lado * (19 + i * 15), -9, -284), Vector3(11.5, 35, 9))
 
+	# Esporões internos da encosta sul atrás da ponte panorâmica.
+	var estado_interno := rng.state
+	for lado in [-1,1]:
+		for i in 4:
+			var x: float = lado * (14 + i * 4.6)
+			_parede(formas, Vector3(x,21,-337.5), Vector3(4.3,24+i*2,4.6))
+	rng.state = estado_interno
+
 	# Grande abóbada rochosa ACIMA do Portão (com folga extra para a inclinação de formas.pedra: zero invasão no vão!).
 	for i in range(-4, 5):
 		var x_arc := i * 10.0

@@ -212,8 +212,8 @@ func friso(x: float,y: float,z: float,w: float) -> void:
 		losango(p+Vector3.BACK*0.08,0.28,FERRO)
 
 
-func estandarte(p: Vector3) -> void:
-	bloco(p,Vector3(1.46,4.8,0.13),"253743")
+func estandarte(p: Vector3, tecido := "253743") -> void:
+	bloco(p,Vector3(1.46,4.8,0.13),tecido)
 	bloco(p+Vector3.UP*2.38,Vector3(1.99,0.14,0.23),OURO)
 	for lado in [-1,1]:
 		bloco(p+Vector3(0.69*lado,0,0.08),Vector3(0.065,4.76,0.07),OURO)
@@ -237,7 +237,7 @@ func torre(x: float,z: float,w: float,h: float) -> void:
 			bloco(Vector3(x+d,h+0.68,z+s*w/2),Vector3(0.84,1,0.84),BORDA)
 			if i>0 and i<n-1:
 				bloco(Vector3(x+s*w/2,h+0.68,z+d),Vector3(0.84,1,0.84),BORDA)
-	estandarte(Vector3(x,h-4.5,z+w/2+0.33))
+	estandarte(Vector3(x,h-4.5,z+w/2+0.33), "8a3927" if name == &"Castelo" else "253743")
 
 
 func braseiro(p: Vector3) -> void:
@@ -246,7 +246,9 @@ func braseiro(p: Vector3) -> void:
 	for i in 3:
 		var t := (i-1)*0.2
 		bloco(p+Vector3(t,1.4,0),Vector3(0.23,0.67-absf(t),0.24),LUZ if i==1 else FOGO,false,Vector3(t,t,-t))
-	luz(p+Vector3.UP*1.67,5.8,2.5)
+	bloco(p+Vector3.UP*0.17,Vector3(0.78,0.34,0.78),BORDA)
+	bloco(p+Vector3.UP*0.92,Vector3(0.76,0.16,0.76),FERRO)
+	luz(p+Vector3.UP*1.67,6.4,3.6)
 
 
 func janela(p: Vector3) -> void:

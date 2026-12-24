@@ -42,6 +42,15 @@ func detalhar() -> void:
 			bloco(pos, Vector3(1.65, 0.07, 1.55), BORDA, false, Vector3(0, ang, 0))
 			bloco(pos + Vector3.UP * 0.035, Vector3(1.70, 0.025, 0.14), OURO, false, Vector3(0, ang, 0))
 
+	# Canal incandescente com juntas de bronze e travessas nas quatro saídas.
+	for i in 4:
+		var ang := PI * 0.25 + i * PI * 0.5
+		for faixa in [[4.0, 1.15, FERRO], [4.0, 0.87, FOGO], [4.62, 0.10, OURO]]:
+			var raio: float = faixa[0]
+			var p := Vector3(0, 0.098 + raio * 0.005, raio).rotated(Vector3.UP,ang)
+			bloco(p,Vector3(raio*2,0.035 if faixa[2] == FERRO else 0.05,faixa[1]),faixa[2],false,Vector3(0,ang,0))
+		bloco(Vector3(0,0.14,5.55).rotated(Vector3.UP,i*PI/2),Vector3(1.6,0.05,2.1),BORDA,false,Vector3(0,i*PI/2,0))
+
 	# Grande Cadinho / Fornalha Central com 4 bocas acesas.
 	bloco(Vector3(0, 0.55, 0), Vector3(4.6, 1.1, 4.6), PEDRA, true)
 	bloco(Vector3(0, 1.16, 0), Vector3(5.0, 0.16, 5.0), OURO)
@@ -63,30 +72,39 @@ func detalhar() -> void:
 			bloco(dir * 2.08 + dir.cross(Vector3.UP) * gx + Vector3.UP * 2.05, Vector3(0.08, 1.68, 0.08), FERRO, false, Vector3(0, ang, 0))
 		# Losango dourado acima de cada boca.
 		losango(dir * 2.15 + Vector3.UP * 3.1, 0.65, OURO)
-	luz(Vector3(0, 4.4, 0), 14.0, 4.5)
+	luz(Vector3(0, 5.4, 0), 16.0, 8.0)
 
-	# Coifa monumental suspensa sobre a Grande Forja (acima da câmera: y >= 7.2).
+	# Coifa alta para liberar a vista até o castelo.
 	corte = 6.0
 	for k in 4:
 		var l := 5.8 - k * 0.72
-		bloco(Vector3(0, 7.6 + k * 0.85, 0), Vector3(l, 0.82, l), FERRO if k % 2 == 0 else ARDOSIA)
+		bloco(Vector3(0, 16.6 + k * 0.85, 0), Vector3(l, 0.82, l), FERRO if k % 2 == 0 else ARDOSIA)
 		if k == 0 or k == 3:
-			bloco(Vector3(0, 7.3 + k * 0.85, 0), Vector3(l + 0.25, 0.14, l + 0.25), OURO)
-	bloco(Vector3(0, 15.5, 0), Vector3(3.1, 10.5, 3.1), FERRO)
+			bloco(Vector3(0, 16.3 + k * 0.85, 0), Vector3(l + 0.25, 0.14, l + 0.25), OURO)
+	bloco(Vector3(0, 24.5, 0), Vector3(3.1, 10.5, 3.1), FERRO)
 	corte = INF
 
+	# Reflexo da fornalha na base de cada pilar.
+	for lado in [-1,1]:
+		luz(Vector3(lado*4.4,1.45,0),6.2,3.8)
 	# 4 Pilares monumentais da Grande Forja com contrafortes, estandartes e braseiros.
 	for sx in [-1, 1]:
 		for sz in [-1, 1]:
 			var px: float = sx * 8.4
 			var pz: float = sz * 8.4
-			pilar(px, pz, 11.2, 1.75)
+			pilar(px, pz, 17.2, 1.75)
+			for h in [1.15, 9.95, 15.3]:
+				bloco(Vector3(px,h,pz),Vector3(2.16,0.38,2.16),FERRO)
+				bloco(Vector3(px,h+0.22,pz),Vector3(2.22,0.10,2.22),OURO)
 			bloco(Vector3(px, 6.2, pz), Vector3(2.2, 0.3, 2.2), OURO)
-			estandarte(Vector3(px, 7.2, pz + (1.05 if sz > 0 else -1.05)))
+			estandarte(Vector3(px, 7.2, pz + 1.15))
+			for altura in [2.0,3.0,4.0,10.8,11.8,12.8,13.8,14.8]:
+				losango(Vector3(px,altura,pz+0.90),0.69,FERRO)
+				losango(Vector3(px,altura,pz+0.97),0.46,BORDA)
 			braseiro(Vector3(sx * 6.4, 0, sz * 6.4))
 			# Arco diagonal ligando cada pilar à coifa central.
 			corte = 10.0
-			bloco(Vector3(sx * 4.5, 8.6, sz * 4.5), Vector3(1.1, 1.2, 8.8), BORDA, false, Vector3(0, sx * sz * PI * 0.25, 0))
+			bloco(Vector3(sx * 4.5, 16.6, sz * 4.5), Vector3(1.1, 1.2, 8.8), BORDA, false, Vector3(0, sx * sz * PI * 0.25, 0))
 			corte = INF
 
 	# 4 Bigornas de trabalho dispostas ao redor da Grande Forja.
@@ -161,11 +179,18 @@ func detalhar() -> void:
 	friso(-15.0, 4.35, -18.0, 8.6)
 	braseiro(Vector3(-18.6, 0, -17.2))
 
+	# A espinha física continua lisa. Cada espelho cobre só a altura de um passo.
+	for i in 48:
+		var h := (i + 1) / 6.0
+		var z_degrau := -20.0 - (i + 0.5) * 0.375
+		bloco(Vector3(0,h-0.1,z_degrau),Vector3(11.12,0.2,0.37),PEDRA if i%2 else "64626a")
+		for lado in [-1,1]:
+			bloco(Vector3(lado*4.0,h-0.073,z_degrau),Vector3(0.17,0.16,0.37),OURO)
 	# Braseiros ao longo da rampa norte para o Castelo Real.
 	for lado in [-1, 1]:
 		bloco(Vector3(lado * 5.2, 0.025, 13.5), Vector3(0.14, 0.024, 13.0), OURO)
 		for n in [2, 10, 18]:
-			braseiro(Vector3(5.64 * lado, n * 0.4 + 1.02, -20 - n))
+			braseiro(Vector3(5.64 * lado, n * 8.0 / 18.0 + 1.28, -20 - n))
 
 	# Laterais monumentais subindo da ponte ao salão da Grande Forja.
 	for lado in [-1, 1]:
