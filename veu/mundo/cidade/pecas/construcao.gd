@@ -42,7 +42,7 @@ func detalhar() -> void:
 	pass
 
 
-func bloco(p: Vector3, tam: Vector3, cor := PEDRA, solido := false, rot := Vector3.ZERO) -> void:
+func bloco(p: Vector3, tam: Vector3, cor := PEDRA, solido := false, rot := Vector3.ZERO, tijolo := false) -> void:
 	var base := Basis.from_euler(rot)
 	if solido:
 		colisao(p, tam, base)
@@ -50,7 +50,7 @@ func bloco(p: Vector3, tam: Vector3, cor := PEDRA, solido := false, rot := Vecto
 	var chave := Vector2(corte, 1 if brilho else 0)
 	if not _lotes.has(chave):
 		_lotes[chave] = []
-	_lotes[chave].append([Transform3D(base*Basis.from_scale(tam),p), Color(cor)])
+	_lotes[chave].append([Transform3D(base*Basis.from_scale(tam),p), Color(Color(cor), 0.0 if tijolo else 1.0)])
 
 
 func colisao(p: Vector3, tam: Vector3, base := Basis.IDENTITY) -> void:
@@ -72,6 +72,8 @@ static func _material_compartilhado(brilho: bool) -> ShaderMaterial:
 	if not _mat_opaco:
 		_mat_opaco = ShaderMaterial.new()
 		_mat_opaco.shader = SHADER_CANTARIA
+		_mat_opaco.set_shader_parameter("tex_tijolo", preload("res://mundo/assets/texturas/T_Brick_BaseColor.png"))
+		_mat_opaco.set_shader_parameter("norm_tijolo", preload("res://mundo/assets/texturas/T_Brick_Normal.png"))
 		_mat_opaco.set_shader_parameter("tex_pedra", TEX_PEDRA)
 		_mat_opaco.set_shader_parameter("norm_pedra", NORM_PEDRA)
 		_mat_opaco.set_shader_parameter("tex_madeira", TEX_MADEIRA)
@@ -195,7 +197,7 @@ func cantaria(x: float,z: float,largura: float,altura: float,base := 0.0) -> voi
 		var inicio := -largura*0.5
 		for i in n+j%2:
 			var l := w*0.5 if j%2 == 1 and (i == 0 or i == n) else w
-			bloco(Vector3(x+inicio+l/2,base+h*(j+0.5),z),Vector3(l-0.038,h-0.036,0.15),tons[(i*7+j*3+i*j)%5])
+			bloco(Vector3(x+inicio+l/2,base+h*(j+0.5),z),Vector3(l-0.038,h-0.036,0.15),tons[(i*7+j*3+i*j)%5],false,Vector3.ZERO,true)
 			inicio += l
 
 
