@@ -97,6 +97,21 @@ func _validar() -> void:
 			for inclinacao in [12,34,64]:
 				pontos.append(lugar)
 				vistas.append(Vector2(giro, inclinacao))
+	# Varredura opcional dos dois pisos, portão, fornalhas e escadarias.
+	if OS.get_cmdline_user_args().has("--zona1"):
+		for lugar in [
+			Vector3(0,28,-310), Vector3(0,31,-344), Vector3(0,32,-354), Vector3(4,32,-363),
+			Vector3(-15,32,-383.2), Vector3(14,32,-379), Vector3(0,32,-387), Vector3(0,36,-397),
+			Vector3(-12,40,-408), Vector3(-42,38,-377), Vector3(45,38,-370), Vector3(0,38,-347.35),
+			Vector3(-13,38,-395), Vector3(14,32,-382), Vector3(0,40,-409), Vector3(13,38,-347.35),
+			Vector3(-24,38,-352.8), Vector3(24,38,-352.8), Vector3(-42,38,-357), Vector3(43.8,38,-355),
+			Vector3(0,28,-326), Vector3(0,29,-336), Vector3(-13,39,-400.75), Vector3(0,39,-403.75),
+			Vector3(14,40,-408), Vector3(0,32,-373), Vector3(18.5,35,-352.8), Vector3(-18.5,35,-352.8)
+		]:
+			for giro in range(0,360,6):
+				for inclinacao in [10,17,28,40,54,69]:
+					pontos.append(lugar)
+					vistas.append(Vector2(giro, inclinacao))
 	var raio := PhysicsRayQueryParameters3D.new()
 	raio.exclude = [capsula.get_rid(), mundo.get_node("Exterior/Terreno/LimiteDeMarcha").get_rid()]
 	for i in pontos.size():

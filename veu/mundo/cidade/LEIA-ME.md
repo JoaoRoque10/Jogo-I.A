@@ -65,7 +65,7 @@ godot --headless --fixed-fps 60 --script res://mundo/teste/validar.gd
 | Cidade | Percorre a estrada e os ramais com Astolfo, pressiona os parapeitos e as barreiras principais e confere o espaço livre nos marcadores. |
 | Controles | Simula teclas, botão direito, movimento do mouse e roda. Confere velocidades, mudanças de clipe, direção relativa e passagens correndo. |
 | Bordas | Parte da praça e verifica o piso a cada 25 cm até a cabeceira sul, bem como o acesso aos marcadores da cidade. |
-| Câmera | Abre uma janela com a malha de Astolfo temporariamente verde. Confere o centro do personagem e o segmento até a lente em 611 pontos do percurso e 504 vistas orbitais. Deixe a janela aberta até o teste encerrar sozinho. |
+| Câmera | Abre uma janela com a malha de Astolfo temporariamente verde. Confere o centro do personagem e o segmento até a lente no percurso e nas vistas orbitais. Para incluir mais 10.080 vistas da Zona 1, execute na pasta `veu` o comando `godot --resolution 800x450 --disable-vsync --fixed-fps 60 --script res://mundo/teste/validar_camera.gd -- --zona1`. Deixe a janela aberta até o teste encerrar sozinho. |
 | Exterior | Verifica as etapas anteriores da estrada até a passagem bloqueada. |
 
 As verificações usam os eixos e dimensões desta planta. Se mover uma construção, confira os destinos em `validar_cidade.gd` e os pontos em `validar_camera.gd`. Ainda vale testar desvios entre móveis, cantos e retornos diagonais.

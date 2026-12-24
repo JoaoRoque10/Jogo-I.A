@@ -82,7 +82,7 @@ func _validar() -> void:
 	_tecla(KEY_W, false)
 	await _quadros(12)
 	_teste(animador.current_animation == "Idle_A", "Parada")
-	corpo.position = Vector3(0, 32.04, -368)
+	corpo.position = cena.get_node("Cidade/Centro/Praca").global_position + Vector3.UP*0.04
 	await _quadros(12)
 	_botao(MOUSE_BUTTON_RIGHT, true)
 	_girar(-90.0/cena.sensibilidade, 0)
@@ -117,7 +117,9 @@ func _validar() -> void:
 	_tecla(KEY_F, false)
 	await _quadros(4)
 	_teste(absf(camera.rotation.y) < 0.001, "Retorno ao norte")
-	for porta in [Vector3(-12,28,-287), Vector3(-13,32,-383), Vector3(0,28,-324)]:
+	# Início ao sul da tenda, eixo da porta da biblioteca e portão da montanha.
+	var biblioteca: Vector3 = cena.get_node("Cidade/Biblioteca/Porta").global_position
+	for porta in [Vector3(-12,28,-285), biblioteca + Vector3.BACK*6, Vector3(0,28,-324)]:
 		corpo.position = porta + Vector3.UP*0.12
 		await _quadros(10)
 		_tecla(KEY_SHIFT, true)
